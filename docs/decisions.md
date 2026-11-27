@@ -15,6 +15,7 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-11-27 | F-003: Bestätigungsfrist als Hinweis, keine Sperre | BR3 fordert die Drei-Wochen-Frist im Normalfall, W1 erlaubt spätere Ersatzbuchungen. Die Frist wird daher nur als „offen/überschritten“ markiert und blockiert das Anlegen nicht. |
 | 2026-11-27 | F-003: Verbindlichkeit nur als reine Funktion | BR3 hängt von Buchungsstatus, Erfahrungsstatus und Nachweis ab und ist ohne Datenbank prüfbar (`lib/buchung.ts`); BR5 ist als Minimum (`ermittleVerbindlicheVersion`) abgebildet, die volle Angebotsverwaltung folgt in F-006. |
 | 2026-11-27 | Schemaänderungen nur über `prisma migrate dev`, kein `db push` | In Prisma 7 blockiert `db push` nicht wegen des `migrations/`-Ordners, umgeht aber den Migrationsverlauf (Drift). AGENTS.md schreibt Migrationen vor, deshalb wird ausschließlich `npx prisma migrate dev` verwendet. `db push` nur gegen Wegwerf-Datenbanken. |
+| 2026-11-27 | Fehlermeldung `[object Event]` = kaputter `.next`-Cache, kein Code-Fehler | Reacts Dev-Overlay zeigt `[object Event]`, wenn eine Ressource aus `/_next/static/...` mit 404 lädt (DOM-`Event` wird stringifiziert). Lösung: `rm -rf .next` und `npm run dev` neu starten, danach im Browser hart neu laden. Kein Umbau des Setups, keine Codeänderung. |
 
 ## Offene Punkte (aus `SPEC.md`)
 
