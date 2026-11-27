@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
+import { istErfahrungsstatus, istKontaktart } from "./dienstleister";
 
 /** Wandelt eine Euro-Eingabe wie "1.500,50" in ganze Cent um. */
 function euroZuCent(eingabe: string): number {
@@ -124,5 +125,36 @@ export async function reservierungsnachweisSpeichern(
   });
 
   revalidatePath(`/events/${eventId}`);
+  return {};
+}
+
+export async function dienstleisterAnlegen(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const name = text(formData, "name");
+  const erfahrungsstatus = text(formData, "erfahrungsstatus");
+  const kontaktart = text(formData, "kontaktart");
+
+  if (name === "") {
+    return { fehler: "Bitte einen Namen angeben." };
+  }
+  if (!istErfahrungsstatus(erfahrungsstatus)) {
+    return { fehler: "Bitte Stamm oder Neu wählen." };
+  }
+  if (!istKontaktart(kontaktart)) {
+    return { fehler: "Bitte regulär oder privat wählen." };
+  }
+
+  await prisma.dienstleister.create({
+    data: {
+      name,
+      erfahrungsstatus,
+      kontaktart,
+      kontaktangabe: optional(formData, "kontaktangabe"),
+    },
+  });
+
+  revalidatePath("/dienstleister");
   return {};
 }

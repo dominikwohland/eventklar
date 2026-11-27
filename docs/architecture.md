@@ -28,8 +28,9 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 | `components/` | Wiederverwendbare UI (`ui.tsx`) und Formulare (Client-Komponenten). |
 | `lib/prisma.ts` | Einzige Prisma-Client-Instanz (Singleton über den SQLite-Adapter). |
 | `lib/reservation.ts` | Business Rules (BR2) und Formatierung, testbar ohne Datenbank. |
+| `lib/dienstleister.ts` | Business Rule BR1 (Auswahl/Empfehlung) und Werte-Prüfungen, testbar ohne Datenbank. |
 | `lib/actions.ts` | Server Actions für Anlegen und Speichern. |
-| `prisma/schema.prisma` | Datenmodell: Kunde, Event, Reservierungsnachweis. |
+| `prisma/schema.prisma` | Datenmodell: Kunde, Event, Reservierungsnachweis, Dienstleister. |
 | `prisma.config.ts` | Prisma-CLI-Konfiguration (Schema, Migrationen, Datenbank-URL). |
 | `prisma/migrations/` | Prisma-Migrationen (eingecheckt). |
 | `generated/prisma/` | Von Prisma erzeugter Client, gitignoriert. |

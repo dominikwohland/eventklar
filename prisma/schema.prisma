@@ -36,3 +36,11 @@ model Reservierungsnachweis {
   event                    Event     @relation(fields: [eventId], references: [id])
   eventId                  Int       @unique
 }
+
+model Dienstleister {
+  id                Int    @id @default(autoincrement())
+  name              String
+  kontaktangabe     String?
+  erfahrungsstatus  String
+  kontaktart        String
+}

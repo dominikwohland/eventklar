@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import Link from "next/link";
-import { CalendarDays, Users } from "lucide-react";
+import { CalendarDays, Sparkles, Users } from "lucide-react";
 import "./globals.css";
 
 const body = Inter({
@@ -51,6 +51,13 @@ export default function RootLayout({
               >
                 <CalendarDays className="size-4" aria-hidden />
                 Events
+              </Link>
+              <Link
+                href="/dienstleister"
+                className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted transition-colors hover:bg-canvas hover:text-ink"
+              >
+                <Sparkles className="size-4" aria-hidden />
+                Dienstleister
               </Link>
             </nav>
           </div>

@@ -5,7 +5,7 @@ Feature-IDs: `F-001` … `F-010`. Ein Feature ist ein Ablauf, den Sabine von Anf
 | ID | Name | Phase | Status | BR/Entitäten |
 |---|---|---|---|---|
 | F-001 | Kunde und Event anlegen und verbindlich reservieren | 1 | fertig | BR2; Kunde, Event, Reservierungsnachweis (B1, B8) |
-| F-002 | Dienstleister anlegen und auswählen | 1 | offen | BR1; Dienstleister |
+| F-002 | Dienstleister anlegen und auswählen | 1 | fertig | BR1; Dienstleister |
 | F-003 | Buchung anlegen und verbindlich bestätigen | 1 | offen | BR3, BR5; Gewerk, Buchung (B2, B3, B4) |
 | F-004 | Budget je Event verfolgen | 1 | offen | BR4; Gewerkbudget, Buchung (B6, B7) |
 | F-005 | Aufgaben je Event führen | 1 | offen | Aufgabe (B5) |
