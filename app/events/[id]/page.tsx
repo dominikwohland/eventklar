@@ -11,6 +11,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { ReservierungForm } from "@/components/reservierung-form";
+import { BuchungForm } from "@/components/buchung-form";
+import { BuchungList } from "@/components/buchung-list";
 import {
   centZuEuroEingabe,
   datumZuEingabe,
@@ -33,10 +35,21 @@ export default async function EventDetailPage({
     notFound();
   }
 
-  const event = await prisma.event.findUnique({
-    where: { id: eventId },
-    include: { kunde: true, reservierungsnachweis: true },
-  });
+  const [event, dienstleister, gewerke] = await Promise.all([
+    prisma.event.findUnique({
+      where: { id: eventId },
+      include: {
+        kunde: true,
+        reservierungsnachweis: true,
+        buchungen: {
+          orderBy: { id: "asc" },
+          include: { dienstleister: true, gewerk: true },
+        },
+      },
+    }),
+    prisma.dienstleister.findMany({ orderBy: { name: "asc" } }),
+    prisma.gewerk.findMany({ orderBy: { bezeichnung: "asc" } }),
+  ]);
 
   if (!event) {
     notFound();
@@ -146,6 +159,36 @@ export default async function EventDetailPage({
                 nachweis?.eingegangeneAnzahlung ?? 0,
               ),
             }}
+          />
+        </Card>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl font-semibold">Buchungen</h2>
+            <span className="text-sm text-muted tabular-nums">
+              {event.buchungen.length}{" "}
+              {event.buchungen.length === 1 ? "Buchung" : "Buchungen"}
+            </span>
+          </div>
+          <BuchungList
+            buchungen={event.buchungen}
+            eventdatum={event.eventdatum}
+          />
+        </div>
+
+        <Card className="h-fit space-y-4">
+          <h2 className="font-display text-lg font-semibold">
+            Buchung anlegen
+          </h2>
+          <BuchungForm
+            eventId={event.id}
+            dienstleister={dienstleister.map((d) => ({
+              id: d.id,
+              name: d.name,
+            }))}
+            gewerke={gewerke.map((g) => ({ id: g.id, name: g.bezeichnung }))}
           />
         </Card>
       </div>

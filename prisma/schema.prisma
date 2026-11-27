@@ -24,6 +24,7 @@ model Event {
   kunde              Kunde                 @relation(fields: [kundeId], references: [id])
   kundeId            Int
   reservierungsnachweis Reservierungsnachweis?
+  buchungen          Buchung[]
 
   @@index([kundeId])
 }
@@ -43,4 +44,30 @@ model Dienstleister {
   kontaktangabe     String?
   erfahrungsstatus  String
   kontaktart        String
+  buchungen         Buchung[]
+}
+
+model Gewerk {
+  id            Int       @id @default(autoincrement())
+  bezeichnung   String
+  beschreibung  String?
+  buchungen     Buchung[]
+}
+
+model Buchung {
+  id                    Int           @id @default(autoincrement())
+  vereinbarterPreis     Int
+  buchungsstatus        String
+  zahlungsfrist         DateTime?
+  verbindlichkeitsgrund String?
+  event                 Event         @relation(fields: [eventId], references: [id])
+  eventId               Int
+  dienstleister         Dienstleister @relation(fields: [dienstleisterId], references: [id])
+  dienstleisterId       Int
+  gewerk                Gewerk        @relation(fields: [gewerkId], references: [id])
+  gewerkId              Int
+
+  @@index([eventId])
+  @@index([dienstleisterId])
+  @@index([gewerkId])
 }

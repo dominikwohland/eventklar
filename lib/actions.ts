@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
 import { istErfahrungsstatus, istKontaktart } from "./dienstleister";
+import { istBuchungsstatus, istVerbindlichkeitsgrund } from "./buchung";
 
 /** Wandelt eine Euro-Eingabe wie "1.500,50" in ganze Cent um. */
 function euroZuCent(eingabe: string): number {
@@ -156,5 +157,77 @@ export async function dienstleisterAnlegen(
   });
 
   revalidatePath("/dienstleister");
+  return {};
+}
+
+export async function gewerkAnlegen(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const bezeichnung = text(formData, "bezeichnung");
+  if (bezeichnung === "") {
+    return { fehler: "Bitte eine Bezeichnung angeben." };
+  }
+
+  await prisma.gewerk.create({
+    data: {
+      bezeichnung,
+      beschreibung: optional(formData, "beschreibung"),
+    },
+  });
+
+  revalidatePath("/gewerke");
+  return {};
+}
+
+export async function buchungAnlegen(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const eventId = Number.parseInt(text(formData, "eventId"), 10);
+  const dienstleisterId = Number.parseInt(text(formData, "dienstleisterId"), 10);
+  const gewerkId = Number.parseInt(text(formData, "gewerkId"), 10);
+  const vereinbarterPreis = euroZuCent(text(formData, "vereinbarterPreis"));
+  const buchungsstatus = text(formData, "buchungsstatus");
+  const verbindlichkeitsgrund = text(formData, "verbindlichkeitsgrund");
+  const zahlungsfrist = text(formData, "zahlungsfrist");
+
+  if (!Number.isInteger(eventId)) {
+    return { fehler: "Kein gültiges Event." };
+  }
+  if (!Number.isInteger(dienstleisterId)) {
+    return { fehler: "Bitte einen Dienstleister wählen." };
+  }
+  if (!Number.isInteger(gewerkId)) {
+    return { fehler: "Bitte ein Gewerk wählen." };
+  }
+  if (Number.isNaN(vereinbarterPreis)) {
+    return { fehler: "Bitte einen gültigen vereinbarten Preis in Euro angeben." };
+  }
+  if (!istBuchungsstatus(buchungsstatus)) {
+    return { fehler: "Bitte einen gültigen Buchungsstatus wählen." };
+  }
+  if (
+    verbindlichkeitsgrund !== "" &&
+    !istVerbindlichkeitsgrund(verbindlichkeitsgrund)
+  ) {
+    return { fehler: "Bitte einen gültigen Verbindlichkeitsgrund wählen." };
+  }
+
+  await prisma.buchung.create({
+    data: {
+      eventId,
+      dienstleisterId,
+      gewerkId,
+      vereinbarterPreis,
+      buchungsstatus,
+      verbindlichkeitsgrund: verbindlichkeitsgrund === "" ? null : verbindlichkeitsgrund,
+      zahlungsfrist: zahlungsfrist
+        ? new Date(`${zahlungsfrist}T00:00:00.000Z`)
+        : null,
+    },
+  });
+
+  revalidatePath(`/events/${eventId}`);
   return {};
 }
