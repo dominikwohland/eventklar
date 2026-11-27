@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Mail, Phone, UserPlus, Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Card, EmptyState, PageHeader } from "@/components/ui";
+import { Card, EmptyState, FormCard, Page, PageHeader } from "@/components/ui";
 import { KundeForm } from "@/components/kunde-form";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export default async function KundenPage() {
   });
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-6 py-12">
+    <Page>
       <PageHeader
         eyebrow="Kleist Events"
         title="Kunden"
@@ -63,16 +63,13 @@ export default async function KundenPage() {
           )}
         </div>
 
-        <Card className="h-fit space-y-4">
-          <div className="flex items-center gap-2">
-            <UserPlus className="size-4 text-accent" aria-hidden />
-            <h2 className="font-display text-lg font-semibold">
-              Kunde anlegen
-            </h2>
-          </div>
+        <FormCard
+          icon={<UserPlus className="size-4" aria-hidden />}
+          title="Kunde anlegen"
+        >
           <KundeForm />
-        </Card>
+        </FormCard>
       </div>
-    </main>
+    </Page>
   );
 }

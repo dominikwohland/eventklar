@@ -4,7 +4,7 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 
 ## Stand
 
-27. November 2026 — Projekt aufgesetzt. F-001 (Kunde, Event, Reservierungsnachweis) umgesetzt.
+27. November 2026 — Projekt aufgesetzt. F-001 (Kunde, Event, Reservierungsnachweis), F-002 (Dienstleister) und F-003 (Gewerk, Buchung) umgesetzt. Layout und UI-Bausteine vereinheitlicht.
 
 ## Entscheidungen
 
@@ -19,18 +19,25 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 | 2026-11-27 | Projektdateien von Hand angelegt statt `create-next-app` | Der Ordner enthält bereits `README.md`, `SPEC.md`, `AGENTS.md` und `docs/`; `create-next-app` würde vorhandene Dateien überschreiben. |
 | 2026-11-27 | Beträge als ganze Cent (`Int`), Business Rules in reinen Funktionen | Siehe `docs/decisions.md`. |
 | 2026-11-27 | Test-Runner Vitest | Schnelle, datenbankfreie Tests der Business Rules. |
+| 2026-11-27 | Einheitliche Layout-Bausteine in `components/ui.tsx` | Statt Utilities pro Seite: `Page`, `PageHeader`, `Card`, `FormCard`, `Table`/`THead`/`TBody`/`Tr`/`Th`/`Td`, `Badge`, `EmptyState`, `Field`, `inputClass`, `buttonClass`. So bleiben Abstände, Tabellen und Formulare überall gleich. |
+| 2026-11-27 | Navigation als Client-Komponente `components/nav.tsx` | `usePathname` markiert den aktiven Menüpunkt (`aria-current="page"`, Akzentfarbe); zuvor war kein Punkt hervorgehoben. |
+| 2026-11-27 | Tailwind v4 liefert CSS über PostCSS (`@tailwindcss/postcss`) | Kein `tailwind.config`: Theme-Tokens stehen in `app/globals.css` (`@theme`). „Kein Styling“ kam von einem veralteten `.next`-Cache; `rm -rf .next` + Neustart behebt das. |
 
 ## Struktur
 
 | Pfad | Zweck |
 |---|---|
-| `app/` | Seiten und Layout (App Router): Startseite, `/kunden`, `/kunden/[id]`, `/events`, `/events/[id]`. |
-| `components/` | Wiederverwendbare UI (`ui.tsx`) und Formulare (Client-Komponenten). |
+| `app/` | Seiten und Layout (App Router): Startseite, `/kunden`, `/kunden/[id]`, `/events`, `/events/[id]`, `/dienstleister`, `/gewerke`. |
+| `components/ui.tsx` | Zentrale UI-Bausteine (Layout, Tabellen, Formulare, Badges, Leerzustände). |
+| `components/nav.tsx` | Navigation mit aktivem Menüpunkt. |
+| `components/*-form.tsx` | Client-Formulare (Kunde, Event, Reservierung, Dienstleister, Gewerk, Buchung). |
+| `components/*-list.tsx` | Listen (Dienstleister mit Auswahlhilfe, Buchungen mit Verbindlichkeits-Badges). |
 | `lib/prisma.ts` | Einzige Prisma-Client-Instanz (Singleton über den SQLite-Adapter). |
 | `lib/reservation.ts` | Business Rules (BR2) und Formatierung, testbar ohne Datenbank. |
 | `lib/dienstleister.ts` | Business Rule BR1 (Auswahl/Empfehlung) und Werte-Prüfungen, testbar ohne Datenbank. |
+| `lib/buchung.ts` | Business Rules BR3/BR5 (Verbindlichkeit, Bestätigungsfrist, verbindliche Version), testbar ohne Datenbank. |
 | `lib/actions.ts` | Server Actions für Anlegen und Speichern. |
-| `prisma/schema.prisma` | Datenmodell: Kunde, Event, Reservierungsnachweis, Dienstleister. |
+| `prisma/schema.prisma` | Datenmodell: Kunde, Event, Reservierungsnachweis, Dienstleister, Gewerk, Buchung. |
 | `prisma.config.ts` | Prisma-CLI-Konfiguration (Schema, Migrationen, Datenbank-URL). |
 | `prisma/migrations/` | Prisma-Migrationen (eingecheckt). |
 | `generated/prisma/` | Von Prisma erzeugter Client, gitignoriert. |
@@ -39,10 +46,21 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 ## Datenbank
 
 - Verbindung: `DATABASE_URL` aus `.env` (`file:./prisma/dev.db`); die Datei ist gitignoriert.
-- Modelle: `Kunde` (1:n zu `Event`, B1), `Event`, `Reservierungsnachweis` (1:0..1 zu `Event`, B8, `eventId @unique`).
+- Modelle: `Kunde` (1:n zu `Event`, B1), `Event`, `Reservierungsnachweis` (1:0..1 zu `Event`, B8, `eventId @unique`), `Dienstleister`, `Gewerk`, `Buchung` (B2/B3/B4; bewusst ohne Eindeutigkeit auf `(eventId, dienstleisterId)`, damit mehrere getrennte Buchungen möglich sind).
 - Nach Schemaänderungen: `npx prisma migrate dev` und `npx prisma generate` (der Client wird nicht mehr automatisch erzeugt).
+- Nur `prisma migrate dev` verwenden, kein `db push` (siehe `docs/decisions.md`).
 
-## Noch offen
+## Layout und Design
 
-- Design-Richtung steht in `docs/decisions.md` (ruhig und editorial).
-- Tests laufen mit `npm test` (Vitest).
+- Design-Richtung „ruhig und editorial“ (siehe `docs/decisions.md`): warmes Stein-Off-White als Grundfläche, Terrakotta `#b4532a` als einzige Akzentfarbe, Fraunces für Überschriften, Inter für Text.
+- Theme-Tokens in `app/globals.css` (`@theme`): `canvas`, `surface`, `ink`, `muted`, `line`, `accent`, `accent-ink`; Schriften über `next/font` in `app/layout.tsx`.
+- Aufbau jeder Seite: `Page` (zentrierte Spalte `max-w-5xl`, feste Abstände) → `PageHeader` (Eyebrow, Titel, Beschreibung, optionale Aktion) → Inhalt.
+- Listen und Tabellen: `Table` mit `THead`/`TBody`/`Tr`/`Th`/`Td`; dezente Trennlinien (`divide-line`), Hover (`hover:bg-canvas/60`), Zahlen rechtsbündig mit `tabular-nums`, Status als `Badge`.
+- Formulare: `FormCard` (Icon, Titel, optionaler Fußhinweis) mit `Field` (Label über dem Feld, `*` bei Pflicht, Hinweis/Fehler am Feld), `inputClass` und `buttonClass`.
+- Leere Listen nutzen `EmptyState`, Fehler erscheinen am Feld bzw. als Text in Akzentfarbe; Icons durchgängig aus `lucide-react`.
+
+## Entwicklung
+
+- Start: `npm run dev` → http://localhost:3000.
+- Bei fehlendem Styling zuerst `rm -rf .next` und neu starten (Cache-Problem bei Tailwind v4), nicht das Setup umbauen.
+- Tests: `npm test` (Vitest), Typen: `npx tsc --noEmit`, Lint: `npx eslint .`.

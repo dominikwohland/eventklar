@@ -2,7 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Mail, Phone } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  FormCard,
+  Page,
+  PageHeader,
+} from "@/components/ui";
 import { EventForm } from "@/components/event-form";
 import { ermittleReservierungsstatus, formatiereDatum } from "@/lib/reservation";
 
@@ -34,7 +41,7 @@ export default async function KundeDetailPage({
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-6 py-12">
+    <Page>
       <Link
         href="/kunden"
         className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
@@ -114,16 +121,13 @@ export default async function KundeDetailPage({
           )}
         </div>
 
-        <Card className="h-fit space-y-4">
-          <div className="flex items-center gap-2">
-            <CalendarDays className="size-4 text-accent" aria-hidden />
-            <h2 className="font-display text-lg font-semibold">
-              Event anlegen
-            </h2>
-          </div>
+        <FormCard
+          icon={<CalendarDays className="size-4" aria-hidden />}
+          title="Event anlegen"
+        >
           <EventForm kundeId={kunde.id} />
-        </Card>
+        </FormCard>
       </div>
-    </main>
+    </Page>
   );
 }

@@ -1,5 +1,20 @@
 import type { ReactNode } from "react";
 
+/** Einheitlicher Seitenrahmen: zentrierte Spalte, feste Abstände. */
+export function Page({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <main className={`mx-auto max-w-5xl space-y-8 px-6 py-12 ${className}`}>
+      {children}
+    </main>
+  );
+}
+
 export function Card({
   children,
   className = "",
@@ -124,5 +139,116 @@ export function EmptyState({
         <p className="mx-auto max-w-sm text-sm text-muted">{description}</p>
       </div>
     </div>
+  );
+}
+
+/** Einheitlicher Tabellenrahmen: Karte mit horizontalem Scroll bei Bedarf. */
+export function Table({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card className={`overflow-hidden p-0 ${className}`}>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">{children}</table>
+      </div>
+    </Card>
+  );
+}
+
+export function THead({ children }: { children: ReactNode }) {
+  return (
+    <thead className="border-b border-line bg-canvas/60 text-xs uppercase tracking-wide text-muted">
+      <tr>{children}</tr>
+    </thead>
+  );
+}
+
+export function TBody({ children }: { children: ReactNode }) {
+  return <tbody className="divide-y divide-line">{children}</tbody>;
+}
+
+export function Tr({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <tr className={`transition-colors hover:bg-canvas/60 ${className}`}>
+      {children}
+    </tr>
+  );
+}
+
+export function Th({
+  children,
+  align = "left",
+  className = "",
+}: {
+  children?: ReactNode;
+  align?: "left" | "right";
+  className?: string;
+}) {
+  return (
+    <th
+      className={`px-6 py-3 font-medium ${
+        align === "right" ? "text-right" : ""
+      } ${className}`}
+    >
+      {children}
+    </th>
+  );
+}
+
+export function Td({
+  children,
+  align = "left",
+  className = "",
+}: {
+  children?: ReactNode;
+  align?: "left" | "right";
+  className?: string;
+}) {
+  return (
+    <td
+      className={`px-6 py-4 ${
+        align === "right" ? "text-right" : ""
+      } ${className}`}
+    >
+      {children}
+    </td>
+  );
+}
+
+/** Einheitliche Formularkarte: Icon, Titel, Formular und optionaler Fußhinweis. */
+export function FormCard({
+  icon,
+  title,
+  children,
+  footnote,
+}: {
+  icon?: ReactNode;
+  title: string;
+  children: ReactNode;
+  footnote?: ReactNode;
+}) {
+  return (
+    <Card className="h-fit space-y-4">
+      <div className="flex items-center gap-2">
+        {icon ? <span className="text-accent">{icon}</span> : null}
+        <h2 className="font-display text-lg font-semibold">{title}</h2>
+      </div>
+      {children}
+      {footnote ? (
+        <div className="flex items-start gap-2 border-t border-line pt-4 text-xs text-muted">
+          {footnote}
+        </div>
+      ) : null}
+    </Card>
   );
 }

@@ -9,7 +9,7 @@ import {
   User,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Badge, Card, PageHeader } from "@/components/ui";
+import { Badge, Card, FormCard, Page, PageHeader } from "@/components/ui";
 import { ReservierungForm } from "@/components/reservierung-form";
 import { BuchungForm } from "@/components/buchung-form";
 import { BuchungList } from "@/components/buchung-list";
@@ -64,7 +64,7 @@ export default async function EventDetailPage({
   const restzahlung = ermittleRestzahlungsfaelligkeit(event.eventdatum);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-6 py-12">
+    <Page>
       <Link
         href="/events"
         className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
@@ -142,10 +142,7 @@ export default async function EventDetailPage({
           </Card>
         </div>
 
-        <Card className="h-fit space-y-4">
-          <h2 className="font-display text-lg font-semibold">
-            Reservierungsnachweis
-          </h2>
+        <FormCard title="Reservierungsnachweis">
           <ReservierungForm
             eventId={event.id}
             defaultValues={{
@@ -160,7 +157,7 @@ export default async function EventDetailPage({
               ),
             }}
           />
-        </Card>
+        </FormCard>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
@@ -178,10 +175,7 @@ export default async function EventDetailPage({
           />
         </div>
 
-        <Card className="h-fit space-y-4">
-          <h2 className="font-display text-lg font-semibold">
-            Buchung anlegen
-          </h2>
+        <FormCard title="Buchung anlegen">
           <BuchungForm
             eventId={event.id}
             dienstleister={dienstleister.map((d) => ({
@@ -190,9 +184,9 @@ export default async function EventDetailPage({
             }))}
             gewerke={gewerke.map((g) => ({ id: g.id, name: g.bezeichnung }))}
           />
-        </Card>
+        </FormCard>
       </div>
-    </main>
+    </Page>
   );
 }
 

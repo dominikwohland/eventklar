@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { buttonClass, Card, EmptyState } from "@/components/ui";
+import { buttonClass, Card, EmptyState, Page } from "@/components/ui";
 import { formatiereDatum } from "@/lib/reservation";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export default async function Home() {
   ]);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-10 px-6 py-12">
+    <Page className="space-y-10">
       <div className="space-y-3">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted">
           Kleist Events
@@ -79,6 +79,6 @@ export default async function Home() {
           </ul>
         )}
       </Card>
-    </main>
+    </Page>
   );
 }

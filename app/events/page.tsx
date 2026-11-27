@@ -1,7 +1,18 @@
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import {
+  Badge,
+  EmptyState,
+  Page,
+  PageHeader,
+  Table,
+  TBody,
+  Td,
+  Th,
+  THead,
+  Tr,
+} from "@/components/ui";
 import {
   ermittleReservierungsstatus,
   formatiereDatum,
@@ -17,7 +28,7 @@ export default async function EventsPage() {
   });
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-6 py-12">
+    <Page>
       <PageHeader
         eyebrow="Kleist Events"
         title="Events"
@@ -31,63 +42,59 @@ export default async function EventsPage() {
           description="Öffne einen Kunden und lege dort das erste Event an."
         />
       ) : (
-        <Card className="overflow-hidden p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line bg-canvas/60 text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-6 py-3 font-medium">Event</th>
-                <th className="px-6 py-3 font-medium">Kunde</th>
-                <th className="px-6 py-3 font-medium">Datum</th>
-                <th className="px-6 py-3 text-right font-medium">Budget</th>
-                <th className="px-6 py-3 text-right font-medium">Reservierung</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {events.map((event) => {
-                const status = ermittleReservierungsstatus({
-                  kundenunterschriftAm:
-                    event.reservierungsnachweis?.kundenunterschriftAm ?? null,
-                  erforderlicheAnzahlung:
-                    event.reservierungsnachweis?.erforderlicheAnzahlung ?? 0,
-                  eingegangeneAnzahlung:
-                    event.reservierungsnachweis?.eingegangeneAnzahlung ?? 0,
-                });
-                return (
-                  <tr key={event.id} className="transition-colors hover:bg-canvas/60">
-                    <td className="px-6 py-4">
-                      <Link
-                        href={`/events/${event.id}`}
-                        className="font-medium transition-colors hover:text-accent"
-                      >
-                        {event.bezeichnung}
-                      </Link>
-                      {event.locationangabe ? (
-                        <p className="text-xs text-muted">
-                          {event.locationangabe}
-                        </p>
-                      ) : null}
-                    </td>
-                    <td className="px-6 py-4 text-muted">{event.kunde.name}</td>
-                    <td className="px-6 py-4 text-muted tabular-nums">
-                      {formatiereDatum(event.eventdatum)}
-                    </td>
-                    <td className="px-6 py-4 text-right tabular-nums">
-                      {formatiereEuro(event.gesamtplanbudget)}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      {status.verbindlich ? (
-                        <Badge tone="success">Verbindlich</Badge>
-                      ) : (
-                        <Badge tone="muted">Unverbindlich</Badge>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </Card>
+        <Table>
+          <THead>
+            <Th>Event</Th>
+            <Th>Kunde</Th>
+            <Th>Datum</Th>
+            <Th align="right">Budget</Th>
+            <Th align="right">Reservierung</Th>
+          </THead>
+          <TBody>
+            {events.map((event) => {
+              const status = ermittleReservierungsstatus({
+                kundenunterschriftAm:
+                  event.reservierungsnachweis?.kundenunterschriftAm ?? null,
+                erforderlicheAnzahlung:
+                  event.reservierungsnachweis?.erforderlicheAnzahlung ?? 0,
+                eingegangeneAnzahlung:
+                  event.reservierungsnachweis?.eingegangeneAnzahlung ?? 0,
+              });
+              return (
+                <Tr key={event.id}>
+                  <Td>
+                    <Link
+                      href={`/events/${event.id}`}
+                      className="font-medium transition-colors hover:text-accent"
+                    >
+                      {event.bezeichnung}
+                    </Link>
+                    {event.locationangabe ? (
+                      <p className="text-xs text-muted">
+                        {event.locationangabe}
+                      </p>
+                    ) : null}
+                  </Td>
+                  <Td className="text-muted">{event.kunde.name}</Td>
+                  <Td className="text-muted tabular-nums">
+                    {formatiereDatum(event.eventdatum)}
+                  </Td>
+                  <Td align="right" className="tabular-nums">
+                    {formatiereEuro(event.gesamtplanbudget)}
+                  </Td>
+                  <Td align="right">
+                    {status.verbindlich ? (
+                      <Badge tone="success">Verbindlich</Badge>
+                    ) : (
+                      <Badge tone="muted">Unverbindlich</Badge>
+                    )}
+                  </Td>
+                </Tr>
+              );
+            })}
+          </TBody>
+        </Table>
       )}
-    </main>
+    </Page>
   );
 }

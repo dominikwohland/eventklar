@@ -1,6 +1,13 @@
 import { Hammer } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  FormCard,
+  Page,
+  PageHeader,
+} from "@/components/ui";
 import { GewerkForm } from "@/components/gewerk-form";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +19,7 @@ export default async function GewerkePage() {
   });
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-6 py-12">
+    <Page>
       <PageHeader
         eyebrow="Kleist Events"
         title="Gewerke"
@@ -51,16 +58,13 @@ export default async function GewerkePage() {
           )}
         </div>
 
-        <Card className="h-fit space-y-4">
-          <div className="flex items-center gap-2">
-            <Hammer className="size-4 text-accent" aria-hidden />
-            <h2 className="font-display text-lg font-semibold">
-              Gewerk anlegen
-            </h2>
-          </div>
+        <FormCard
+          icon={<Hammer className="size-4" aria-hidden />}
+          title="Gewerk anlegen"
+        >
           <GewerkForm />
-        </Card>
+        </FormCard>
       </div>
-    </main>
+    </Page>
   );
 }
