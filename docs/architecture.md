@@ -4,7 +4,7 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 
 ## Stand
 
-27. November 2026 — Projekt aufgesetzt, noch ohne Feature und ohne Datenmodell.
+27. November 2026 — Projekt aufgesetzt. F-001 (Kunde, Event, Reservierungsnachweis) umgesetzt.
 
 ## Entscheidungen
 
@@ -17,24 +17,31 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 | 2026-11-27 | SQLite über den Driver-Adapter `better-sqlite3` | Prisma 7 verbindet SQLite nur noch über einen Driver-Adapter. |
 | 2026-11-27 | Konfiguration in `prisma.config.ts` | Ab Prisma 7 steht die Datenbank-URL nicht mehr im Schema, sondern in der Config-Datei. |
 | 2026-11-27 | Projektdateien von Hand angelegt statt `create-next-app` | Der Ordner enthält bereits `README.md`, `SPEC.md`, `AGENTS.md` und `docs/`; `create-next-app` würde vorhandene Dateien überschreiben. |
+| 2026-11-27 | Beträge als ganze Cent (`Int`), Business Rules in reinen Funktionen | Siehe `docs/decisions.md`. |
+| 2026-11-27 | Test-Runner Vitest | Schnelle, datenbankfreie Tests der Business Rules. |
 
 ## Struktur
 
 | Pfad | Zweck |
 |---|---|
-| `app/` | Seiten und Layout (App Router), `globals.css` mit Design-Token. |
+| `app/` | Seiten und Layout (App Router): Startseite, `/kunden`, `/kunden/[id]`, `/events`, `/events/[id]`. |
+| `components/` | Wiederverwendbare UI (`ui.tsx`) und Formulare (Client-Komponenten). |
 | `lib/prisma.ts` | Einzige Prisma-Client-Instanz (Singleton über den SQLite-Adapter). |
-| `prisma/schema.prisma` | Datenmodell; enthält noch keine Modelle. |
+| `lib/reservation.ts` | Business Rules (BR2) und Formatierung, testbar ohne Datenbank. |
+| `lib/actions.ts` | Server Actions für Anlegen und Speichern. |
+| `prisma/schema.prisma` | Datenmodell: Kunde, Event, Reservierungsnachweis. |
 | `prisma.config.ts` | Prisma-CLI-Konfiguration (Schema, Migrationen, Datenbank-URL). |
+| `prisma/migrations/` | Prisma-Migrationen (eingecheckt). |
 | `generated/prisma/` | Von Prisma erzeugter Client, gitignoriert. |
 | `docs/` | Backlog und diese Architekturdoku. |
 
 ## Datenbank
 
 - Verbindung: `DATABASE_URL` aus `.env` (`file:./prisma/dev.db`); die Datei ist gitignoriert.
-- Das Schema enthält bewusst noch keine Modelle. Erste Migration und `prisma generate` entstehen mit Feature F-001, weil Prisma 7 zum Generieren Modelle erwartet.
+- Modelle: `Kunde` (1:n zu `Event`, B1), `Event`, `Reservierungsnachweis` (1:0..1 zu `Event`, B8, `eventId @unique`).
+- Nach Schemaänderungen: `npx prisma migrate dev` und `npx prisma generate` (der Client wird nicht mehr automatisch erzeugt).
 
 ## Noch offen
 
-- Design-Richtung (Richtung, Akzentfarbe, Schrift) wird laut `AGENTS.md` beim ersten Feature festgelegt und dann hier und in `docs/decisions.md` ergänzt.
-- Tests: Test-Runner und Business-Rule-Tests kommen mit F-001.
+- Design-Richtung steht in `docs/decisions.md` (ruhig und editorial).
+- Tests laufen mit `npm test` (Vitest).

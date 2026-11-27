@@ -6,3 +6,33 @@ generator client {
 datasource db {
   provider = "sqlite"
 }
+
+model Kunde {
+  id      Int     @id @default(autoincrement())
+  name    String
+  email   String?
+  telefon String?
+  events  Event[]
+}
+
+model Event {
+  id                 Int                   @id @default(autoincrement())
+  bezeichnung        String
+  eventdatum         DateTime
+  gesamtplanbudget   Int
+  locationangabe     String?
+  kunde              Kunde                 @relation(fields: [kundeId], references: [id])
+  kundeId            Int
+  reservierungsnachweis Reservierungsnachweis?
+
+  @@index([kundeId])
+}
+
+model Reservierungsnachweis {
+  id                       Int       @id @default(autoincrement())
+  kundenunterschriftAm     DateTime?
+  erforderlicheAnzahlung   Int
+  eingegangeneAnzahlung    Int       @default(0)
+  event                    Event     @relation(fields: [eventId], references: [id])
+  eventId                  Int       @unique
+}
