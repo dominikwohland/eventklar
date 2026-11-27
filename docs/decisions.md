@@ -14,6 +14,7 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-11-27 | F-003: Buchungsstatus und Verbindlichkeitsgrund als Text mit Werte-Prüfung | SQLite kennt keine Enums; gültige Werte stehen in `lib/buchung.ts` (`angefragt`, `zugesagt`, `vertraglich bestätigt`, `abgesagt`; `E-Mail-Zusage`, `Vertragsunterschrift`) und werden in der Server Action geprüft. |
 | 2026-11-27 | F-003: Bestätigungsfrist als Hinweis, keine Sperre | BR3 fordert die Drei-Wochen-Frist im Normalfall, W1 erlaubt spätere Ersatzbuchungen. Die Frist wird daher nur als „offen/überschritten“ markiert und blockiert das Anlegen nicht. |
 | 2026-11-27 | F-003: Verbindlichkeit nur als reine Funktion | BR3 hängt von Buchungsstatus, Erfahrungsstatus und Nachweis ab und ist ohne Datenbank prüfbar (`lib/buchung.ts`); BR5 ist als Minimum (`ermittleVerbindlicheVersion`) abgebildet, die volle Angebotsverwaltung folgt in F-006. |
+| 2026-11-27 | Schemaänderungen nur über `prisma migrate dev`, kein `db push` | In Prisma 7 blockiert `db push` nicht wegen des `migrations/`-Ordners, umgeht aber den Migrationsverlauf (Drift). AGENTS.md schreibt Migrationen vor, deshalb wird ausschließlich `npx prisma migrate dev` verwendet. `db push` nur gegen Wegwerf-Datenbanken. |
 
 ## Offene Punkte (aus `SPEC.md`)
 
