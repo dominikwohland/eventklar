@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f6f3ec;
+  --color-surface: #fffdf8;
+  --color-ink: #1f1b16;
+  --color-muted: #6f665b;
+  --color-line: #e3ddd0;
+  --color-accent: #b4532a;
+  --color-accent-ink: #fffaf5;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

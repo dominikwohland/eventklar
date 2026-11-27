@@ -3,3 +3,11 @@ node_modules/
 .env
 .env*.local
 *.log
+.next/
+out/
+next-env.d.ts
+generated/
+prisma/*.db
+prisma/*.db-journal
+*.db
+*.db-journal
