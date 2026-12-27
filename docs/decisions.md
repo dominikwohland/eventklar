@@ -35,6 +35,10 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-12-27 | F-006: Freigabe (BR4), wenn eine neue Version teurer ist als die bisher verbindliche | Die SPEC verlangt die Freigabe auch bei preissteigernden Angebotsänderungen. Annahme: Die erste bestätigte Version braucht keine, weil es noch keinen Vergleichspreis gibt. |
 | 2026-12-27 | F-006: Angebotspreis und Buchungskosten bleiben getrennt | Kundenpreis und interne Kosten sind laut SPEC nicht automatisch identisch. Ein bestätigtes Angebot macht das Event auch nicht verbindlich reserviert (BR2). |
 | 2026-12-27 | F-006: Leistungsumfang als Freitext, kein Löschen, keine Verträge oder PDFs | Annahme: Für BR5 genügen Umfang, Preis und Bestätigung. Kosten je Gewerk führt bereits das Budget. |
+| 2026-12-27 | F-002: Bei Firmenveranstaltungen werden private Kontakte nie empfohlen | BR1 nennt dafür die reguläre Liste. Bisher konnte ein privater Stamm-Kontakt auf Platz 1 stehen. Private Kontakte bleiben am Ende der Liste sichtbar, weil die Seite zugleich das Verzeichnis aller Anbieter ist. |
+| 2026-12-27 | F-002: Schalter „Kurzfristiger Ersatz“ in der Auswahlhilfe | Der Hinweis, dass bei Ausfall auch neue Anbieter erlaubt sind (BR1), war im Code vorbereitet, aber nicht erreichbar. Die Reihenfolge bleibt gleich: Stamm vor Neu. |
+| 2026-12-27 | F-003: Für abgesagte Buchungen entfällt die Bestätigungsfrist | Eine abgesagte Buchung ist laut SPEC nicht aktiv, ein Fristhinweis wäre irreführend. |
+| 2026-12-27 | F-001: Event-Formular behält die Eingaben bei Fehlern | Bisher leerte jede Fehlermeldung das ganze Formular. |
 
 ## Offene Punkte (aus `SPEC.md`)
 
