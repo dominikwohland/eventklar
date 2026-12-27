@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { Save } from "lucide-react";
 import {
   reservierungsnachweisSpeichern,
@@ -26,7 +26,15 @@ export function ReservierungForm({ eventId, defaultValues }: Props) {
   );
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      onSubmit={(event) => {
+        // Ohne automatisches Zurücksetzen: Bei Fehlern bleiben die Eingaben stehen.
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
+      className="space-y-4"
+    >
       <input type="hidden" name="eventId" value={eventId} />
       <Field
         label="Kundenunterschrift am"
