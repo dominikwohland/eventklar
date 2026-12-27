@@ -31,7 +31,11 @@ export function ermittleBestaetigungsfrist(eventdatum: Date): Date {
   return frist;
 }
 
-export type Friststatus = "erfuellt" | "offen" | "ueberschritten";
+export type Friststatus =
+  | "erfuellt"
+  | "offen"
+  | "ueberschritten"
+  | "entfaellt";
 
 function tagUTC(datum: Date): number {
   return Date.UTC(
@@ -44,13 +48,17 @@ function tagUTC(datum: Date): number {
 /**
  * BR3 – Bestätigungsfrist als Hinweis, keine Sperre: Eine nicht bestätigte
  * Buchung nach der Frist wird als „überschritten" markiert. Kurzfristige
- * Ersatzbuchungen (W1) bleiben dadurch jederzeit erfassbar.
+ * Ersatzbuchungen (W1) bleiben dadurch jederzeit erfassbar. Für abgesagte
+ * Buchungen entfällt die Frist, weil es nichts mehr zu bestätigen gibt.
  */
 export function ermittleBestaetigungsstatus(
   eventdatum: Date,
-  verbindlich: boolean,
+  { verbindlich, abgesagt }: { verbindlich: boolean; abgesagt: boolean },
   heute: Date = new Date(),
 ): Friststatus {
+  if (abgesagt) {
+    return "entfaellt";
+  }
   if (verbindlich) {
     return "erfuellt";
   }

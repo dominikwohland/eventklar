@@ -47,10 +47,10 @@ export function BuchungList({
           erfahrungsstatus: buchung.dienstleister.erfahrungsstatus,
           verbindlichkeitsgrund: buchung.verbindlichkeitsgrund,
         });
-        const frist = ermittleBestaetigungsstatus(
-          eventdatum,
-          verbindlichkeit.verbindlich,
-        );
+        const frist = ermittleBestaetigungsstatus(eventdatum, {
+          verbindlich: verbindlichkeit.verbindlich,
+          abgesagt: buchung.buchungsstatus === "abgesagt",
+        });
 
         return (
           <li key={buchung.id}>

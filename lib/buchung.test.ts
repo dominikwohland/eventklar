@@ -83,21 +83,43 @@ describe("BR3 – Bestätigungsfrist", () => {
   });
 
   it("ist bei verbindlicher Buchung erfüllt", () => {
-    expect(ermittleBestaetigungsstatus(EVENT, true, new Date("2026-07-01"))).toBe(
-      "erfuellt",
-    );
+    expect(
+      ermittleBestaetigungsstatus(
+        EVENT,
+        { verbindlich: true, abgesagt: false },
+        new Date("2026-07-01"),
+      ),
+    ).toBe("erfuellt");
   });
 
   it("ist vor der Frist offen", () => {
     expect(
-      ermittleBestaetigungsstatus(EVENT, false, new Date("2026-05-01")),
+      ermittleBestaetigungsstatus(
+        EVENT,
+        { verbindlich: false, abgesagt: false },
+        new Date("2026-05-01"),
+      ),
     ).toBe("offen");
   });
 
   it("ist nach der Frist überschritten, blockiert aber nicht", () => {
     expect(
-      ermittleBestaetigungsstatus(EVENT, false, new Date("2026-06-15")),
+      ermittleBestaetigungsstatus(
+        EVENT,
+        { verbindlich: false, abgesagt: false },
+        new Date("2026-06-15"),
+      ),
     ).toBe("ueberschritten");
+  });
+
+  it("entfällt bei abgesagten Buchungen, auch nach der Frist", () => {
+    expect(
+      ermittleBestaetigungsstatus(
+        EVENT,
+        { verbindlich: false, abgesagt: true },
+        new Date("2026-06-15"),
+      ),
+    ).toBe("entfaellt");
   });
 });
 
