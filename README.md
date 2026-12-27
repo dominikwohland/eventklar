@@ -71,6 +71,8 @@ Next.js, TypeScript, Tailwind CSS, SQLite über Prisma 7, Vitest.
 
 Einziges eingesetztes KI-Werkzeug ist Claude (Anthropic).
 
+Das Coden habe ich, Dominik Wohland, von Claude machen lassen. Die beiden Kundeninterviews habe ich selbst geführt und mir die Fragen dafür selbst ausgedacht.
+
 | Teil | Werkzeug und Anteil |
 |---|---|
 | `SPEC.md` (bis 07.11.2026) | Mit Claude überarbeitet |
