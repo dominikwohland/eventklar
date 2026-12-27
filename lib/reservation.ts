@@ -15,13 +15,15 @@ export type Reservierungsstatus = {
 /**
  * BR2 – Kundenreservierung: Verbindlich reserviert wird nur mit Kundenunterschrift
  * UND eingegangener Anzahlung. Eine Angebotsannahme oder ausgestellte Rechnung
- * allein genügt nicht.
+ * allein genügt nicht. Ohne geforderten Betrag gilt keine Anzahlung als
+ * eingegangen.
  */
 export function ermittleReservierungsstatus(
   daten: Reservierungsdaten,
 ): Reservierungsstatus {
   const unterschriftVorhanden = daten.kundenunterschriftAm !== null;
   const anzahlungVollstaendig =
+    daten.erforderlicheAnzahlung > 0 &&
     daten.eingegangeneAnzahlung >= daten.erforderlicheAnzahlung;
 
   return {

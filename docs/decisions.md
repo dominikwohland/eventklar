@@ -22,6 +22,7 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-12-27 | F-004: Höchstens ein Planbetrag je Event und Gewerk | Modellierungsannahme aus der SPEC, in der Datenbank als Eindeutigkeitsbedingung auf `(eventId, gewerkId)`. |
 | 2026-12-27 | F-004: Buchungen sind änderbar (Preis, Zahlungsfrist, Status, Nachweis) | Ohne Ändern könnte aus „angefragt“ nie „zugesagt“ werden, und preissteigernde Änderungen (BR4) wären nicht abbildbar. |
 | 2026-12-27 | Euro-Eingaben nur in deutscher Schreibweise | „1500.50“ wurde bisher als 150.050 Euro gelesen. Mehrdeutige Eingaben werden jetzt mit einer Fehlermeldung abgelehnt; gilt für alle Betragsfelder. |
+| 2026-12-27 | F-001: Anzahlung gilt nur mit gefordertem Betrag über 0 als eingegangen | Bei 0 Euro oder fehlendem Nachweis galt die Anzahlung bisher als eingegangen; mit Unterschrift wäre das Event ohne Zahlung verbindlich reserviert gewesen. Das widerspricht BR2. |
 
 ## Offene Punkte (aus `SPEC.md`)
 

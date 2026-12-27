@@ -60,6 +60,19 @@ describe("BR2 – Kundenreservierung", () => {
     expect(status.verbindlich).toBe(false);
     expect(status.anzahlungVollstaendig).toBe(false);
   });
+
+  it("reserviert nicht ohne geforderten Betrag, auch mit Unterschrift", () => {
+    for (const eingegangeneAnzahlung of [0, 300_000]) {
+      const status = ermittleReservierungsstatus({
+        kundenunterschriftAm: new Date("2026-05-01"),
+        erforderlicheAnzahlung: 0,
+        eingegangeneAnzahlung,
+      });
+
+      expect(status.verbindlich).toBe(false);
+      expect(status.anzahlungVollstaendig).toBe(false);
+    }
+  });
 });
 
 describe("BR2 – Restzahlungsfrist", () => {
