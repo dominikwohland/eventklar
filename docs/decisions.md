@@ -27,6 +27,8 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-12-27 | F-005: Titel und Fälligkeit sind Pflicht, Zuständigkeit ist freiwilliger Freitext | Annahme, die Pflichtangaben sind in der SPEC offen. Ohne Fälligkeit ließe sich keine Überfälligkeit erkennen; wer zuständig ist, steht beim Anlegen oft noch nicht fest. |
 | 2026-12-27 | F-005: Überfälligkeit wird abgeleitet, nicht gespeichert | Folgt der SPEC. Überfällig ist eine nicht erledigte Aufgabe ab dem Tag nach der Fälligkeit (Annahme), gerechnet nach deutschem Kalendertag. |
 | 2026-12-27 | F-005: Keine Erinnerungen und kein Löschen | Beides ist nicht gefordert; ob Erinnerungen gebraucht werden, ist in der SPEC offen. |
+| 2026-12-27 | Start ohne `.env`: Standardpfad der Datenbank auch in `prisma.config.ts` | Ein frischer Klon scheiterte an der Migration, weil `DATABASE_URL` nur in der nicht eingecheckten `.env` stand. Der Pfad ist kein Geheimnis und stand als Standard schon in `lib/prisma.ts`. |
+| 2026-12-27 | Erststart mit `prisma migrate deploy` statt `migrate dev` | `deploy` wendet nur die eingecheckten Migrationen an und stellt keine Rückfragen. Für Schemaänderungen bleibt es bei `migrate dev`. |
 
 ## Offene Punkte (aus `SPEC.md`)
 

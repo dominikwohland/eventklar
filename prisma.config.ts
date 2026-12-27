@@ -7,6 +7,7 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Gleicher Standardpfad wie in lib/prisma.ts, damit ein frischer Klon ohne .env startet.
+    url: process.env["DATABASE_URL"] ?? "file:./prisma/dev.db",
   },
 });

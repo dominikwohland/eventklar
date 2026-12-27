@@ -49,7 +49,8 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 
 ## Datenbank
 
-- Verbindung: `DATABASE_URL` aus `.env` (`file:./prisma/dev.db`); die Datei ist gitignoriert.
+- Verbindung: standardmäßig `file:./prisma/dev.db`, hinterlegt in `lib/prisma.ts` und `prisma.config.ts` (beide gleich halten). Wer eine andere Datei will, setzt `DATABASE_URL` in einer `.env`. Datenbank und `.env` sind gitignoriert.
+- Erststart nach dem Klonen: `npx prisma migrate deploy` legt die Datenbank aus den eingecheckten Migrationen an, `npx prisma generate` erzeugt den Client.
 - Modelle: `Kunde` (1:n zu `Event`, B1), `Event`, `Reservierungsnachweis` (1:0..1 zu `Event`, B8, `eventId @unique`), `Dienstleister`, `Gewerk`, `Buchung` (B2/B3/B4; bewusst ohne Eindeutigkeit auf `(eventId, dienstleisterId)`, damit mehrere getrennte Buchungen möglich sind), `Gewerkbudget` (B6/B7; eindeutig je `(eventId, gewerkId)`), `Aufgabe` (B5, ohne Bezug zu einer Buchung).
 - Nach Schemaänderungen: `npx prisma migrate dev` und `npx prisma generate` (der Client wird nicht mehr automatisch erzeugt).
 - Nur `prisma migrate dev` verwenden, kein `db push` (siehe `docs/decisions.md`).
