@@ -41,7 +41,8 @@ export type AuswahlErgebnis = {
  * BR1 – Dienstleisterauswahl:
  * - Hochzeit: private Floristik-/Tortenkontakte zuerst; private Partner werden
  *   nicht durch günstigere reguläre ersetzt.
- * - Firmenveranstaltung: reguläre Liste, Stamm vor Neu.
+ * - Firmenveranstaltung: reguläre Liste, Stamm vor Neu. Private Kontakte
+ *   stehen am Ende und werden nie empfohlen.
  * - Kurzfristiger Ausfall (ersatz = true): neue Anbieter sind zulässig und
  *   werden nach den Stamm-Anbietern einsortiert.
  */
@@ -53,17 +54,17 @@ export function waehleDienstleister(
   const istStamm = (d: Dienstleister) => d.erfahrungsstatus === "Stamm";
 
   const sortiert = [...alle].sort((a, b) => {
-    if (anlass === "hochzeit") {
-      // Private Kontakte zuerst, innerhalb danach Stamm vor Neu.
-      const privat = Number(istPrivat(b)) - Number(istPrivat(a));
-      if (privat !== 0) return privat;
-    }
+    // Hochzeit: private Kontakte zuerst, sonst zuletzt; danach Stamm vor Neu.
+    const privat = Number(istPrivat(b)) - Number(istPrivat(a));
+    if (privat !== 0) return anlass === "hochzeit" ? privat : -privat;
     const stamm = Number(istStamm(b)) - Number(istStamm(a));
     if (stamm !== 0) return stamm;
     return a.name.localeCompare(b.name, "de");
   });
 
-  const empfehlung = sortiert[0] ?? null;
+  const erster = sortiert[0] ?? null;
+  const empfehlung =
+    erster !== null && anlass === "firma" && istPrivat(erster) ? null : erster;
   const hinweis = ersatz
     ? "Ersatzfall: Bei kurzfristigem Ausfall darf auch ein neuer Anbieter einspringen."
     : null;

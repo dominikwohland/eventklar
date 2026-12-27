@@ -23,11 +23,12 @@ export function DienstleisterList({
   dienstleister: Dienstleister[];
 }) {
   const [anlass, setAnlass] = useState<Anlass>("firma");
+  const [ersatz, setErsatz] = useState(false);
   const [filter, setFilter] = useState<Filter>("alle");
 
   const { sortiert, empfehlung, hinweis } = useMemo(
-    () => waehleDienstleister(dienstleister, { anlass }),
-    [dienstleister, anlass],
+    () => waehleDienstleister(dienstleister, { anlass, ersatz }),
+    [dienstleister, anlass, ersatz],
   );
 
   const sichtbar = sortiert.filter((d) => {
@@ -74,21 +75,34 @@ export function DienstleisterList({
             </ToggleButton>
           ))}
         </div>
+        <label className="inline-flex items-center gap-2 px-2 text-sm text-muted">
+          <input
+            type="checkbox"
+            checked={ersatz}
+            onChange={(event) => setErsatz(event.target.checked)}
+            className="size-4 accent-accent"
+          />
+          Kurzfristiger Ersatz
+        </label>
       </div>
 
-      {empfehlung ? (
-        <div className="flex items-start gap-2 rounded-xl bg-accent/5 px-4 py-3 text-sm ring-1 ring-accent/15">
-          <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-          <p className="text-ink">
-            Empfehlung:{" "}
-            <span className="font-medium">{empfehlung.name}</span>
-            {anlass === "hochzeit"
-              ? " – private Kontakte bleiben bei Hochzeiten erste Wahl."
-              : " – Stamm-Anbieter zuerst, solange Preis und Qualität vergleichbar sind."}
-            {hinweis ? ` ${hinweis}` : ""}
-          </p>
-        </div>
-      ) : null}
+      <div className="flex items-start gap-2 rounded-xl bg-accent/5 px-4 py-3 text-sm ring-1 ring-accent/15">
+        <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+        <p className="text-ink">
+          {empfehlung ? (
+            <>
+              Empfehlung:{" "}
+              <span className="font-medium">{empfehlung.name}</span>
+              {anlass === "hochzeit"
+                ? " – private Kontakte bleiben bei Hochzeiten erste Wahl."
+                : " – Stamm-Anbieter zuerst, solange Preis und Qualität vergleichbar sind."}
+            </>
+          ) : (
+            "Keine Empfehlung: Für Firmenveranstaltungen gilt die reguläre Liste, und dort steht noch niemand."
+          )}
+          {hinweis ? ` ${hinweis}` : ""}
+        </p>
+      </div>
 
       {sichtbar.length === 0 ? (
         <EmptyState

@@ -28,6 +28,29 @@ describe("BR1 – Dienstleisterauswahl", () => {
     expect(empfehlung?.name).toBe("Blumen Nord");
   });
 
+  it("empfiehlt bei Firmenveranstaltungen keinen privaten Stamm-Kontakt", () => {
+    const { empfehlung, sortiert } = waehleDienstleister(
+      [privatStamm, neuRegulaer],
+      { anlass: "firma" },
+    );
+
+    expect(empfehlung?.name).toBe("Catering Süd");
+    expect(sortiert.map((d) => d.name)).toEqual([
+      "Catering Süd",
+      "Floristik Anna",
+    ]);
+  });
+
+  it("gibt bei Firmenveranstaltungen ohne reguläre Anbieter keine Empfehlung", () => {
+    const { empfehlung, sortiert } = waehleDienstleister([privatStamm], {
+      anlass: "firma",
+      ersatz: true,
+    });
+
+    expect(empfehlung).toBeNull();
+    expect(sortiert).toHaveLength(1);
+  });
+
   it("stellt bei Hochzeiten private Kontakte vor reguläre", () => {
     const { empfehlung } = waehleDienstleister(
       [stammRegulaer, neuRegulaer, privatNeu],
