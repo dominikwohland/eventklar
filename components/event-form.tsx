@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { Plus } from "lucide-react";
 import { eventAnlegen, type FormState } from "@/lib/actions";
 import { buttonClass, Field, inputClass } from "./ui";
@@ -14,7 +14,15 @@ export function EventForm({ kundeId }: { kundeId: number }) {
   );
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      onSubmit={(event) => {
+        // Ohne automatisches Zurücksetzen: Bei Fehlern bleiben die Eingaben stehen.
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
+      className="space-y-4"
+    >
       <input type="hidden" name="kundeId" value={kundeId} />
       <Field label="Bezeichnung" htmlFor="bezeichnung" required>
         <input
