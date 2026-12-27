@@ -76,7 +76,8 @@ Das Coden habe ich, Dominik Wohland, von Claude machen lassen. Die beiden Kunden
 | Teil | Werkzeug und Anteil |
 |---|---|
 | `SPEC.md` (bis 07.11.2026) | Mit Claude überarbeitet |
-| `AGENTS.md` und Backlog (bis 27.11.2026) | Mit Claude erstellt |
+| `AGENTS.md` (bis 27.11.2026) | Auf Basis der Kursvorlage aus Moodle mit Claude erstellt |
+| Backlog (27.11.2026) | Mit Claude erstellt |
 | F-001 bis F-003 mit Layout (bis 27.11.2026) | Code komplett von Claude geschrieben |
 | F-004 bis F-006, Korrektur zu BR2 und Start ohne `.env` (27.12.2026) | Code, Tests und Dokumentation von Claude (Claude Opus 5.6 in Claude Code) geschrieben. Dominik Wohland hat die Pläne und die Übernahme freigegeben. |
 | Diese README (27.12.2026) | Text von Claude geschrieben, Plan von Dominik Wohland freigegeben |
