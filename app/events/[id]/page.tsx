@@ -11,10 +11,13 @@ import {
 import { prisma } from "@/lib/prisma";
 import { Badge, Card, FormCard, Page, PageHeader } from "@/components/ui";
 import { ReservierungForm } from "@/components/reservierung-form";
+import { AufgabeForm } from "@/components/aufgabe-form";
+import { AufgabeList } from "@/components/aufgabe-list";
 import { BuchungForm } from "@/components/buchung-form";
 import { BuchungList } from "@/components/buchung-list";
 import { BudgetUebersicht } from "@/components/budget-uebersicht";
 import { GewerkbudgetForm } from "@/components/gewerkbudget-form";
+import { zaehleAufgaben } from "@/lib/aufgabe";
 import { ermittleVerbindlichkeit } from "@/lib/buchung";
 import { berechneBudget } from "@/lib/budget";
 import {
@@ -45,6 +48,7 @@ export default async function EventDetailPage({
       include: {
         kunde: true,
         reservierungsnachweis: true,
+        aufgaben: { orderBy: { id: "asc" } },
         gewerkbudgets: { include: { gewerk: true } },
         buchungen: {
           orderBy: { id: "asc" },
@@ -82,6 +86,8 @@ export default async function EventDetailPage({
     })),
     planansaetze: event.gewerkbudgets,
   });
+
+  const aufgabenstand = zaehleAufgaben(event.aufgaben);
 
   return (
     <Page>
@@ -220,6 +226,25 @@ export default async function EventDetailPage({
             }))}
             gewerke={gewerke.map((g) => ({ id: g.id, name: g.bezeichnung }))}
           />
+        </FormCard>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl font-semibold">Aufgaben</h2>
+            <span className="text-sm text-muted tabular-nums">
+              {aufgabenstand.offen} offen
+              {aufgabenstand.ueberfaellig > 0
+                ? `, davon ${aufgabenstand.ueberfaellig} überfällig`
+                : ""}
+            </span>
+          </div>
+          <AufgabeList aufgaben={event.aufgaben} />
+        </div>
+
+        <FormCard title="Aufgabe anlegen">
+          <AufgabeForm eventId={event.id} />
         </FormCard>
       </div>
     </Page>

@@ -23,9 +23,14 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-12-27 | F-004: Buchungen sind änderbar (Preis, Zahlungsfrist, Status, Nachweis) | Ohne Ändern könnte aus „angefragt“ nie „zugesagt“ werden, und preissteigernde Änderungen (BR4) wären nicht abbildbar. |
 | 2026-12-27 | Euro-Eingaben nur in deutscher Schreibweise | „1500.50“ wurde bisher als 150.050 Euro gelesen. Mehrdeutige Eingaben werden jetzt mit einer Fehlermeldung abgelehnt; gilt für alle Betragsfelder. |
 | 2026-12-27 | F-001: Anzahlung gilt nur mit gefordertem Betrag über 0 als eingegangen | Bei 0 Euro oder fehlendem Nachweis galt die Anzahlung bisher als eingegangen; mit Unterschrift wäre das Event ohne Zahlung verbindlich reserviert gewesen. Das widerspricht BR2. |
+| 2026-12-27 | F-005: Status offen, in Bearbeitung, blockiert, erledigt | Modellierungsannahme aus der SPEC, von Sabine noch nicht bestätigt. Als Text mit Werte-Prüfung (`lib/aufgabe.ts`) wie bei den Buchungen. |
+| 2026-12-27 | F-005: Titel und Fälligkeit sind Pflicht, Zuständigkeit ist freiwilliger Freitext | Annahme, die Pflichtangaben sind in der SPEC offen. Ohne Fälligkeit ließe sich keine Überfälligkeit erkennen; wer zuständig ist, steht beim Anlegen oft noch nicht fest. |
+| 2026-12-27 | F-005: Überfälligkeit wird abgeleitet, nicht gespeichert | Folgt der SPEC. Überfällig ist eine nicht erledigte Aufgabe ab dem Tag nach der Fälligkeit (Annahme), gerechnet nach deutschem Kalendertag. |
+| 2026-12-27 | F-005: Keine Erinnerungen und kein Löschen | Beides ist nicht gefordert; ob Erinnerungen gebraucht werden, ist in der SPEC offen. |
 
 ## Offene Punkte (aus `SPEC.md`)
 
 - Die 30 % Anzahlung werden nicht automatisch berechnet, weil die Bezugsgröße noch offen ist; Sabine trägt die erforderliche Anzahlung selbst ein.
 - Netto/Brutto und Währung sind noch nicht geklärt; die App führt Beträge ohne Steuerlogik.
 - Welche Buchungen zur Kostensumme zählen und wie Stornokosten behandelt werden, ist noch mit Sabine abzustimmen (siehe Annahmen zu F-004).
+- Welche Aufgabenstatus, Pflichtangaben und Erinnerungen Sabine braucht, ist noch offen (siehe Annahmen zu F-005).

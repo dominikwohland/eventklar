@@ -9,6 +9,7 @@ import {
   istBuchungsstatus,
   istVerbindlichkeitsgrund,
 } from "./buchung";
+import { pruefeAufgabe } from "./aufgabe";
 import { pruefeFreigabe, summeVerbindlich } from "./budget";
 import { euroZuCent } from "./reservation";
 
@@ -388,4 +389,64 @@ export async function gewerkbudgetSpeichern(
 
   revalidatePath(`/events/${eventId}`);
   return {};
+}
+
+export type AufgabeFormState = FormState & {
+  feld?: "titel" | "faelligkeit" | "bearbeitungsstatus";
+  gespeichert?: boolean;
+};
+
+function leseAufgabe(formData: FormData) {
+  return pruefeAufgabe({
+    titel: text(formData, "titel"),
+    faelligkeit: text(formData, "faelligkeit"),
+    bearbeitungsstatus: text(formData, "bearbeitungsstatus"),
+    zustaendigkeit: text(formData, "zustaendigkeit"),
+  });
+}
+
+export async function aufgabeAnlegen(
+  _state: AufgabeFormState,
+  formData: FormData,
+): Promise<AufgabeFormState> {
+  const eventId = Number.parseInt(text(formData, "eventId"), 10);
+  if (
+    !Number.isInteger(eventId) ||
+    !(await prisma.event.findUnique({ where: { id: eventId } }))
+  ) {
+    return { fehler: "Kein gültiges Event." };
+  }
+  const eingabe = leseAufgabe(formData);
+  if ("fehler" in eingabe) {
+    return eingabe;
+  }
+
+  await prisma.aufgabe.create({ data: { eventId, ...eingabe.angaben } });
+
+  revalidatePath(`/events/${eventId}`);
+  revalidatePath("/events");
+  return { gespeichert: true };
+}
+
+export async function aufgabeAendern(
+  _state: AufgabeFormState,
+  formData: FormData,
+): Promise<AufgabeFormState> {
+  const id = Number.parseInt(text(formData, "aufgabeId"), 10);
+  const aufgabe = Number.isInteger(id)
+    ? await prisma.aufgabe.findUnique({ where: { id } })
+    : null;
+  if (!aufgabe) {
+    return { fehler: "Diese Aufgabe gibt es nicht mehr." };
+  }
+  const eingabe = leseAufgabe(formData);
+  if ("fehler" in eingabe) {
+    return eingabe;
+  }
+
+  await prisma.aufgabe.update({ where: { id }, data: eingabe.angaben });
+
+  revalidatePath(`/events/${aufgabe.eventId}`);
+  revalidatePath("/events");
+  return { gespeichert: true };
 }

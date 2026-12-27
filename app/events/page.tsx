@@ -13,6 +13,7 @@ import {
   THead,
   Tr,
 } from "@/components/ui";
+import { zaehleAufgaben } from "@/lib/aufgabe";
 import {
   ermittleReservierungsstatus,
   formatiereDatum,
@@ -24,7 +25,7 @@ export const dynamic = "force-dynamic";
 export default async function EventsPage() {
   const events = await prisma.event.findMany({
     orderBy: { eventdatum: "asc" },
-    include: { kunde: true, reservierungsnachweis: true },
+    include: { kunde: true, reservierungsnachweis: true, aufgaben: true },
   });
 
   return (
@@ -32,7 +33,7 @@ export default async function EventsPage() {
       <PageHeader
         eyebrow="Kleist Events"
         title="Events"
-        description="Alle Veranstaltungen mit Datum, Kunde und Reservierungsstand."
+        description="Alle Veranstaltungen mit Datum, Kunde, offenen Aufgaben und Reservierungsstand."
       />
 
       {events.length === 0 ? (
@@ -48,6 +49,7 @@ export default async function EventsPage() {
             <Th>Kunde</Th>
             <Th>Datum</Th>
             <Th align="right">Budget</Th>
+            <Th align="right">Offene Aufgaben</Th>
             <Th align="right">Reservierung</Th>
           </THead>
           <TBody>
@@ -60,6 +62,7 @@ export default async function EventsPage() {
                 eingegangeneAnzahlung:
                   event.reservierungsnachweis?.eingegangeneAnzahlung ?? 0,
               });
+              const aufgaben = zaehleAufgaben(event.aufgaben);
               return (
                 <Tr key={event.id}>
                   <Td>
@@ -81,6 +84,14 @@ export default async function EventsPage() {
                   </Td>
                   <Td align="right" className="tabular-nums">
                     {formatiereEuro(event.gesamtplanbudget)}
+                  </Td>
+                  <Td align="right" className="tabular-nums">
+                    {aufgaben.offen}
+                    {aufgaben.ueberfaellig > 0 ? (
+                      <p className="whitespace-nowrap text-xs font-medium text-amber-800">
+                        {aufgaben.ueberfaellig} überfällig
+                      </p>
+                    ) : null}
                   </Td>
                   <Td align="right">
                     {status.verbindlich ? (
