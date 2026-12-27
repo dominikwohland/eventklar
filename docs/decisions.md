@@ -38,7 +38,7 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-12-27 | F-002: Bei Firmenveranstaltungen werden private Kontakte nie empfohlen | BR1 nennt dafür die reguläre Liste. Bisher konnte ein privater Stamm-Kontakt auf Platz 1 stehen. Private Kontakte bleiben am Ende der Liste sichtbar, weil die Seite zugleich das Verzeichnis aller Anbieter ist. |
 | 2026-12-27 | F-002: Schalter „Kurzfristiger Ersatz“ in der Auswahlhilfe | Der Hinweis, dass bei Ausfall auch neue Anbieter erlaubt sind (BR1), war im Code vorbereitet, aber nicht erreichbar. Die Reihenfolge bleibt gleich: Stamm vor Neu. |
 | 2026-12-27 | F-003: Für abgesagte Buchungen entfällt die Bestätigungsfrist | Eine abgesagte Buchung ist laut SPEC nicht aktiv, ein Fristhinweis wäre irreführend. |
-| 2026-12-27 | F-001: Formulare für Kunde, Event und Reservierungsnachweis behalten die Eingaben bei Fehlern | Bisher verwarf jede Fehlermeldung alle Eingaben. |
+| 2026-12-27 | F-001 bis F-003: Formulare für Kunde, Event, Reservierungsnachweis, Dienstleister und Gewerk behalten die Eingaben bei Fehlern | Bisher verwarf jede Fehlermeldung alle Eingaben. |
 
 ## Offene Punkte (aus `SPEC.md`)
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
 import { gewerkAnlegen, type FormState } from "@/lib/actions";
 import { buttonClass, Field, inputClass } from "./ui";
@@ -12,9 +12,25 @@ export function GewerkForm() {
     gewerkAnlegen,
     initialState,
   );
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state !== initialState && !state.fehler) {
+      formRef.current?.reset();
+    }
+  }, [state]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      ref={formRef}
+      onSubmit={(event) => {
+        // Ohne automatisches Zurücksetzen: Bei Fehlern bleiben die Eingaben stehen.
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
+      className="space-y-4"
+    >
       <Field label="Bezeichnung" htmlFor="bezeichnung" required>
         <input
           id="bezeichnung"
