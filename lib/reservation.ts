@@ -46,6 +46,21 @@ export function formatiereEuro(cent: number): string {
   }).format(cent / 100);
 }
 
+/**
+ * Wandelt eine Euro-Eingabe wie "1.500,50" in ganze Cent um. Punkte gelten nur
+ * als Tausendertrenner; mehrdeutige Eingaben wie "1500.50" ergeben NaN, statt
+ * stillschweigend als 150.050 Euro gelesen zu werden.
+ */
+export function euroZuCent(eingabe: string): number {
+  const wert = eingabe.trim();
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/.test(wert)) {
+    return Number.NaN;
+  }
+  return Math.round(
+    Number.parseFloat(wert.replace(/\./g, "").replace(",", ".")) * 100,
+  );
+}
+
 /** Cent-Betrag als Euro-Eingabewert für Formularfelder, z. B. "6000" oder "6000,50". */
 export function centZuEuroEingabe(cent: number): string {
   return (cent / 100).toLocaleString("de-DE", {

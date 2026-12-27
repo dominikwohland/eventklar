@@ -16,8 +16,15 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-11-27 | F-003: Verbindlichkeit nur als reine Funktion | BR3 hängt von Buchungsstatus, Erfahrungsstatus und Nachweis ab und ist ohne Datenbank prüfbar (`lib/buchung.ts`); BR5 ist als Minimum (`ermittleVerbindlicheVersion`) abgebildet, die volle Angebotsverwaltung folgt in F-006. |
 | 2026-11-27 | Schemaänderungen nur über `prisma migrate dev`, kein `db push` | In Prisma 7 blockiert `db push` nicht wegen des `migrations/`-Ordners, umgeht aber den Migrationsverlauf (Drift). AGENTS.md schreibt Migrationen vor, deshalb wird ausschließlich `npx prisma migrate dev` verwendet. `db push` nur gegen Wegwerf-Datenbanken. |
 | 2026-11-27 | Fehlermeldung `[object Event]` = kaputter `.next`-Cache, kein Code-Fehler | Reacts Dev-Overlay zeigt `[object Event]`, wenn eine Ressource aus `/_next/static/...` mit 404 lädt (DOM-`Event` wird stringifiziert). Lösung: `rm -rf .next` und `npm run dev` neu starten, danach im Browser hart neu laden. Kein Umbau des Setups, keine Codeänderung. |
+| 2026-12-27 | F-004: Führende Kostensumme = nur verbindliche Buchungen | Modellierungsannahme aus der SPEC, von Sabine noch nicht bestätigt. Anfragen und unverbindliche Zusagen stehen getrennt daneben. Abgesagte Buchungen zählen mit 0 Euro; Stornokosten werden nicht erfasst, weil ihre Behandlung offen ist. |
+| 2026-12-27 | F-004: Freigabe (BR4) als Pflicht-Haken beim Speichern, nicht gespeichert | Steigt die verbindliche Summe durch eine neue oder geänderte Buchung, speichert der Server erst, wenn genau die angezeigte neue Summe freigegeben ist. Ein Freigabedatum würde das Datenmodell der SPEC erweitern; V1 ist ohnehin Sabines alleiniges Arbeitsmittel. |
+| 2026-12-27 | F-004: Budgetüberschreitung nur als Hinweis | Laut SPEC begründen auch 130 % keine automatische Sperre, und 85 % sind kein vereinbarter Warnwert. Markiert wird daher erst oberhalb von 100 %. |
+| 2026-12-27 | F-004: Höchstens ein Planbetrag je Event und Gewerk | Modellierungsannahme aus der SPEC, in der Datenbank als Eindeutigkeitsbedingung auf `(eventId, gewerkId)`. |
+| 2026-12-27 | F-004: Buchungen sind änderbar (Preis, Zahlungsfrist, Status, Nachweis) | Ohne Ändern könnte aus „angefragt“ nie „zugesagt“ werden, und preissteigernde Änderungen (BR4) wären nicht abbildbar. |
+| 2026-12-27 | Euro-Eingaben nur in deutscher Schreibweise | „1500.50“ wurde bisher als 150.050 Euro gelesen. Mehrdeutige Eingaben werden jetzt mit einer Fehlermeldung abgelehnt; gilt für alle Betragsfelder. |
 
 ## Offene Punkte (aus `SPEC.md`)
 
 - Die 30 % Anzahlung werden nicht automatisch berechnet, weil die Bezugsgröße noch offen ist; Sabine trägt die erforderliche Anzahlung selbst ein.
 - Netto/Brutto und Währung sind noch nicht geklärt; die App führt Beträge ohne Steuerlogik.
+- Welche Buchungen zur Kostensumme zählen und wie Stornokosten behandelt werden, ist noch mit Sabine abzustimmen (siehe Annahmen zu F-004).

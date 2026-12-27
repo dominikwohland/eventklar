@@ -1,30 +1,76 @@
 "use client";
 
-import { useActionState } from "react";
-import { Plus } from "lucide-react";
-import { buchungAnlegen, type FormState } from "@/lib/actions";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  type FormEvent,
+} from "react";
+import { Plus, Save } from "lucide-react";
+import {
+  buchungAendern,
+  buchungAnlegen,
+  type BuchungFormState,
+  type Freigabe,
+} from "@/lib/actions";
 import { BUCHUNGSSTATUS, VERBINDLICHKEITSGRUND } from "@/lib/buchung";
+import { formatiereEuro } from "@/lib/reservation";
 import { buttonClass, Field, inputClass } from "./ui";
 
-const initialState: FormState = {};
+const initialState: BuchungFormState = {};
 
 type Option = { id: number; name: string };
 
-type Props = {
+export type BuchungWerte = {
+  vereinbarterPreis: string;
+  zahlungsfrist: string;
+  buchungsstatus: string;
+  verbindlichkeitsgrund: string;
+};
+
+const LEERE_WERTE: BuchungWerte = {
+  vereinbarterPreis: "",
+  zahlungsfrist: "",
+  buchungsstatus: "angefragt",
+  verbindlichkeitsgrund: "",
+};
+
+/**
+ * Sendet ohne automatisches Zurücksetzen: Bei einem Fehler oder einer offenen
+ * Freigabe (BR4) bleiben die Eingaben im Formular stehen.
+ */
+function sendeOhneReset(
+  event: FormEvent<HTMLFormElement>,
+  formAction: (formData: FormData) => void,
+) {
+  event.preventDefault();
+  const formData = new FormData(event.currentTarget);
+  startTransition(() => formAction(formData));
+}
+
+export function BuchungForm({
+  eventId,
+  dienstleister,
+  gewerke,
+}: {
   eventId: number;
   dienstleister: Option[];
   gewerke: Option[];
-};
-
-export function BuchungForm({ eventId, dienstleister, gewerke }: Props) {
+}) {
   const [state, formAction, pending] = useActionState(
     buchungAnlegen,
     initialState,
   );
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const fehlendeStammdaten = dienstleister.length === 0 || gewerke.length === 0;
+  useEffect(() => {
+    if (state.gespeichert) {
+      formRef.current?.reset();
+    }
+  }, [state]);
 
-  if (fehlendeStammdaten) {
+  if (dienstleister.length === 0 || gewerke.length === 0) {
     return (
       <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-muted">
         Für eine Buchung brauchst du mindestens einen Dienstleister und ein
@@ -34,7 +80,11 @@ export function BuchungForm({ eventId, dienstleister, gewerke }: Props) {
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      ref={formRef}
+      onSubmit={(event) => sendeOhneReset(event, formAction)}
+      className="space-y-4"
+    >
       <input type="hidden" name="eventId" value={eventId} />
       <Field label="Dienstleister" htmlFor="dienstleisterId" required>
         <select
@@ -64,36 +114,100 @@ export function BuchungForm({ eventId, dienstleister, gewerke }: Props) {
           ))}
         </select>
       </Field>
+      <Buchungsfelder idPrefix="neu" werte={LEERE_WERTE} />
+      <Rueckmeldung state={state} />
+      <button type="submit" className={buttonClass} disabled={pending}>
+        <Plus className="size-4" aria-hidden />
+        {pending ? "Speichert…" : "Buchung anlegen"}
+      </button>
+    </form>
+  );
+}
+
+export function BuchungAendernForm({
+  buchung,
+  onFertig,
+}: {
+  buchung: BuchungWerte & { id: number };
+  onFertig: () => void;
+}) {
+  const [state, formAction, pending] = useActionState(
+    buchungAendern,
+    initialState,
+  );
+
+  useEffect(() => {
+    if (state.gespeichert) {
+      onFertig();
+    }
+  }, [state, onFertig]);
+
+  return (
+    <form
+      onSubmit={(event) => sendeOhneReset(event, formAction)}
+      className="space-y-4"
+    >
+      <input type="hidden" name="buchungId" value={buchung.id} />
+      <Buchungsfelder idPrefix={`buchung-${buchung.id}`} werte={buchung} />
+      <Rueckmeldung state={state} />
+      <div className="flex items-center gap-4">
+        <button type="submit" className={buttonClass} disabled={pending}>
+          <Save className="size-4" aria-hidden />
+          {pending ? "Speichert…" : "Änderung speichern"}
+        </button>
+        <button
+          type="button"
+          onClick={onFertig}
+          className="text-sm font-medium text-muted transition-colors hover:text-ink"
+        >
+          Abbrechen
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Buchungsfelder({
+  idPrefix,
+  werte,
+}: {
+  idPrefix: string;
+  werte: BuchungWerte;
+}) {
+  return (
+    <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="Vereinbarter Preis"
-          htmlFor="vereinbarterPreis"
+          htmlFor={`${idPrefix}-preis`}
           required
           hint="In Euro, z. B. 8000"
         >
           <input
-            id="vereinbarterPreis"
+            id={`${idPrefix}-preis`}
             name="vereinbarterPreis"
             inputMode="decimal"
+            defaultValue={werte.vereinbarterPreis}
             className={`${inputClass} tabular-nums`}
             placeholder="8000"
           />
         </Field>
-        <Field label="Zahlungsfrist" htmlFor="zahlungsfrist">
+        <Field label="Zahlungsfrist" htmlFor={`${idPrefix}-zahlungsfrist`}>
           <input
-            id="zahlungsfrist"
+            id={`${idPrefix}-zahlungsfrist`}
             name="zahlungsfrist"
             type="date"
+            defaultValue={werte.zahlungsfrist}
             className={inputClass}
           />
         </Field>
       </div>
-      <Field label="Buchungsstatus" htmlFor="buchungsstatus" required>
+      <Field label="Buchungsstatus" htmlFor={`${idPrefix}-status`} required>
         <select
-          id="buchungsstatus"
+          id={`${idPrefix}-status`}
           name="buchungsstatus"
           className={inputClass}
-          defaultValue="angefragt"
+          defaultValue={werte.buchungsstatus}
         >
           {BUCHUNGSSTATUS.map((status) => (
             <option key={status} value={status}>
@@ -104,14 +218,14 @@ export function BuchungForm({ eventId, dienstleister, gewerke }: Props) {
       </Field>
       <Field
         label="Verbindlichkeitsgrund"
-        htmlFor="verbindlichkeitsgrund"
+        htmlFor={`${idPrefix}-grund`}
         hint="Stamm genügt die E-Mail-Zusage, neue Anbieter brauchen die Vertragsunterschrift."
       >
         <select
-          id="verbindlichkeitsgrund"
+          id={`${idPrefix}-grund`}
           name="verbindlichkeitsgrund"
           className={inputClass}
-          defaultValue=""
+          defaultValue={werte.verbindlichkeitsgrund}
         >
           <option value="">Kein Nachweis</option>
           {VERBINDLICHKEITSGRUND.map((grund) => (
@@ -121,13 +235,43 @@ export function BuchungForm({ eventId, dienstleister, gewerke }: Props) {
           ))}
         </select>
       </Field>
+    </>
+  );
+}
+
+function Rueckmeldung({ state }: { state: BuchungFormState }) {
+  return (
+    <div aria-live="polite" className="empty:hidden">
       {state.fehler ? (
         <p className="text-sm text-accent">{state.fehler}</p>
       ) : null}
-      <button type="submit" className={buttonClass} disabled={pending}>
-        <Plus className="size-4" aria-hidden />
-        {pending ? "Speichert…" : "Buchung anlegen"}
-      </button>
-    </form>
+      {state.freigabe ? (
+        <FreigabeHinweis key={state.freigabe.neu} freigabe={state.freigabe} />
+      ) : null}
+    </div>
+  );
+}
+
+/** BR4 – Sabine gibt genau die angezeigte neue Summe frei. */
+function FreigabeHinweis({ freigabe }: { freigabe: Freigabe }) {
+  return (
+    <div className="space-y-3 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
+      <p className="tabular-nums">
+        Noch nicht gespeichert: Die verbindlichen Kosten steigen um{" "}
+        <strong>{formatiereEuro(freigabe.neu - freigabe.bisher)}</strong> von{" "}
+        {formatiereEuro(freigabe.bisher)} auf {formatiereEuro(freigabe.neu)}.
+      </p>
+      <input type="hidden" name="freigabeSumme" value={freigabe.neu} />
+      <label className="flex items-start gap-2 font-medium">
+        <input
+          type="checkbox"
+          name="freigabe"
+          value="ja"
+          required
+          className="mt-0.5 size-4 accent-accent"
+        />
+        Ich gebe die Mehrkosten persönlich frei.
+      </label>
+    </div>
   );
 }

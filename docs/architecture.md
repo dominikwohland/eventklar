@@ -6,6 +6,8 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 
 27. November 2026 — Projekt aufgesetzt. F-001 (Kunde, Event, Reservierungsnachweis), F-002 (Dienstleister) und F-003 (Gewerk, Buchung) umgesetzt. Layout und UI-Bausteine vereinheitlicht.
 
+27. Dezember 2026 — F-004 (Gewerkbudget, Budgetübersicht, Freigabe, Buchung ändern) umgesetzt.
+
 ## Entscheidungen
 
 | Datum | Entscheidung | Warum |
@@ -36,8 +38,9 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 | `lib/reservation.ts` | Business Rules (BR2) und Formatierung, testbar ohne Datenbank. |
 | `lib/dienstleister.ts` | Business Rule BR1 (Auswahl/Empfehlung) und Werte-Prüfungen, testbar ohne Datenbank. |
 | `lib/buchung.ts` | Business Rules BR3/BR5 (Verbindlichkeit, Bestätigungsfrist, verbindliche Version), testbar ohne Datenbank. |
+| `lib/budget.ts` | Business Rule BR4 (Freigabe) und Budgetrechnung je Event und Gewerk, testbar ohne Datenbank. |
 | `lib/actions.ts` | Server Actions für Anlegen und Speichern. |
-| `prisma/schema.prisma` | Datenmodell: Kunde, Event, Reservierungsnachweis, Dienstleister, Gewerk, Buchung. |
+| `prisma/schema.prisma` | Datenmodell: Kunde, Event, Reservierungsnachweis, Dienstleister, Gewerk, Buchung, Gewerkbudget. |
 | `prisma.config.ts` | Prisma-CLI-Konfiguration (Schema, Migrationen, Datenbank-URL). |
 | `prisma/migrations/` | Prisma-Migrationen (eingecheckt). |
 | `generated/prisma/` | Von Prisma erzeugter Client, gitignoriert. |
@@ -46,7 +49,7 @@ Diese Datei hält die technische Grundwahl des Projekts fest. Sie ergänzt `AGEN
 ## Datenbank
 
 - Verbindung: `DATABASE_URL` aus `.env` (`file:./prisma/dev.db`); die Datei ist gitignoriert.
-- Modelle: `Kunde` (1:n zu `Event`, B1), `Event`, `Reservierungsnachweis` (1:0..1 zu `Event`, B8, `eventId @unique`), `Dienstleister`, `Gewerk`, `Buchung` (B2/B3/B4; bewusst ohne Eindeutigkeit auf `(eventId, dienstleisterId)`, damit mehrere getrennte Buchungen möglich sind).
+- Modelle: `Kunde` (1:n zu `Event`, B1), `Event`, `Reservierungsnachweis` (1:0..1 zu `Event`, B8, `eventId @unique`), `Dienstleister`, `Gewerk`, `Buchung` (B2/B3/B4; bewusst ohne Eindeutigkeit auf `(eventId, dienstleisterId)`, damit mehrere getrennte Buchungen möglich sind), `Gewerkbudget` (B6/B7; eindeutig je `(eventId, gewerkId)`).
 - Nach Schemaänderungen: `npx prisma migrate dev` und `npx prisma generate` (der Client wird nicht mehr automatisch erzeugt).
 - Nur `prisma migrate dev` verwenden, kein `db push` (siehe `docs/decisions.md`).
 

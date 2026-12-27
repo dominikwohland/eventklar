@@ -4,20 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
 import { istErfahrungsstatus, istKontaktart } from "./dienstleister";
-import { istBuchungsstatus, istVerbindlichkeitsgrund } from "./buchung";
-
-/** Wandelt eine Euro-Eingabe wie "1.500,50" in ganze Cent um. */
-function euroZuCent(eingabe: string): number {
-  const normalisiert = eingabe
-    .trim()
-    .replace(/\./g, "")
-    .replace(",", ".");
-  const euro = Number.parseFloat(normalisiert);
-  if (!Number.isFinite(euro) || euro < 0) {
-    return Number.NaN;
-  }
-  return Math.round(euro * 100);
-}
+import {
+  ermittleVerbindlichkeit,
+  istBuchungsstatus,
+  istVerbindlichkeitsgrund,
+} from "./buchung";
+import { pruefeFreigabe, summeVerbindlich } from "./budget";
+import { euroZuCent } from "./reservation";
 
 function text(formData: FormData, feld: string): string {
   return String(formData.get(feld) ?? "").trim();
@@ -180,17 +173,149 @@ export async function gewerkAnlegen(
   return {};
 }
 
-export async function buchungAnlegen(
-  _state: FormState,
+/** Offene Freigabe nach BR4: verbindliche Kosten vor und nach dem Speichern. */
+export type Freigabe = { bisher: number; neu: number };
+
+export type BuchungFormState = FormState & {
+  freigabe?: Freigabe;
+  gespeichert?: boolean;
+};
+
+type Buchungsangaben = {
+  vereinbarterPreis: number;
+  buchungsstatus: string;
+  verbindlichkeitsgrund: string | null;
+  zahlungsfrist: Date | null;
+};
+
+function leseBuchungsangaben(
   formData: FormData,
-): Promise<FormState> {
+): { fehler: string } | { angaben: Buchungsangaben } {
+  const vereinbarterPreis = euroZuCent(text(formData, "vereinbarterPreis"));
+  const buchungsstatus = text(formData, "buchungsstatus");
+  const verbindlichkeitsgrund = optional(formData, "verbindlichkeitsgrund");
+  const zahlungsfrist = text(formData, "zahlungsfrist");
+
+  if (Number.isNaN(vereinbarterPreis)) {
+    return { fehler: "Bitte einen gültigen vereinbarten Preis in Euro angeben." };
+  }
+  if (!istBuchungsstatus(buchungsstatus)) {
+    return { fehler: "Bitte einen gültigen Buchungsstatus wählen." };
+  }
+  if (
+    verbindlichkeitsgrund !== null &&
+    !istVerbindlichkeitsgrund(verbindlichkeitsgrund)
+  ) {
+    return { fehler: "Bitte einen gültigen Verbindlichkeitsgrund wählen." };
+  }
+
+  return {
+    angaben: {
+      vereinbarterPreis,
+      buchungsstatus,
+      verbindlichkeitsgrund,
+      zahlungsfrist: zahlungsfrist
+        ? new Date(`${zahlungsfrist}T00:00:00.000Z`)
+        : null,
+    },
+  };
+}
+
+/** Die Summe, die Sabine im Formular gesehen und per Haken freigegeben hat. */
+function leseFreigegebeneSumme(formData: FormData): number | null {
+  if (text(formData, "freigabe") !== "ja") {
+    return null;
+  }
+  const summe = Number.parseInt(text(formData, "freigabeSumme"), 10);
+  return Number.isInteger(summe) ? summe : null;
+}
+
+/**
+ * BR4 – Speichert eine neue oder geänderte Buchung. Steigt dadurch die Summe
+ * der verbindlichen Buchungen, wird ohne passende Freigabe nichts gespeichert.
+ */
+async function buchungSpeichern(
+  ziel:
+    | { art: "neu"; eventId: number; dienstleisterId: number; gewerkId: number }
+    | { art: "aendern"; buchungId: number },
+  angaben: Buchungsangaben,
+  freigegebeneSumme: number | null,
+): Promise<BuchungFormState> {
+  const ergebnis = await prisma.$transaction(async (tx) => {
+    const vorhanden =
+      ziel.art === "aendern"
+        ? await tx.buchung.findUnique({ where: { id: ziel.buchungId } })
+        : null;
+    if (ziel.art === "aendern" && !vorhanden) {
+      return { fehler: "Diese Buchung gibt es nicht mehr." };
+    }
+    const zuordnung = ziel.art === "neu" ? ziel : vorhanden!;
+
+    const [dienstleister, buchungen] = await Promise.all([
+      tx.dienstleister.findUnique({ where: { id: zuordnung.dienstleisterId } }),
+      tx.buchung.findMany({
+        where: { eventId: zuordnung.eventId },
+        include: { dienstleister: true },
+      }),
+    ]);
+    if (!dienstleister) {
+      return { fehler: "Bitte einen Dienstleister wählen." };
+    }
+
+    const kosten = buchungen.map((buchung) => ({
+      id: buchung.id,
+      vereinbarterPreis: buchung.vereinbarterPreis,
+      verbindlich: ermittleVerbindlichkeit({
+        buchungsstatus: buchung.buchungsstatus,
+        erfahrungsstatus: buchung.dienstleister.erfahrungsstatus,
+        verbindlichkeitsgrund: buchung.verbindlichkeitsgrund,
+      }).verbindlich,
+    }));
+    const bisher = summeVerbindlich(kosten);
+    const neu = summeVerbindlich([
+      ...kosten.filter((buchung) => buchung.id !== vorhanden?.id),
+      {
+        vereinbarterPreis: angaben.vereinbarterPreis,
+        verbindlich: ermittleVerbindlichkeit({
+          ...angaben,
+          erfahrungsstatus: dienstleister.erfahrungsstatus,
+        }).verbindlich,
+      },
+    ]);
+
+    if (!pruefeFreigabe({ bisher, neu, freigegebeneSumme }).erlaubt) {
+      return { freigabe: { bisher, neu } };
+    }
+
+    if (vorhanden) {
+      await tx.buchung.update({ where: { id: vorhanden.id }, data: angaben });
+    } else {
+      await tx.buchung.create({
+        data: {
+          eventId: zuordnung.eventId,
+          dienstleisterId: zuordnung.dienstleisterId,
+          gewerkId: zuordnung.gewerkId,
+          ...angaben,
+        },
+      });
+    }
+    return { gespeichert: true, eventId: zuordnung.eventId };
+  });
+
+  if ("eventId" in ergebnis) {
+    revalidatePath(`/events/${ergebnis.eventId}`);
+    return { gespeichert: true };
+  }
+  return ergebnis;
+}
+
+export async function buchungAnlegen(
+  _state: BuchungFormState,
+  formData: FormData,
+): Promise<BuchungFormState> {
   const eventId = Number.parseInt(text(formData, "eventId"), 10);
   const dienstleisterId = Number.parseInt(text(formData, "dienstleisterId"), 10);
   const gewerkId = Number.parseInt(text(formData, "gewerkId"), 10);
-  const vereinbarterPreis = euroZuCent(text(formData, "vereinbarterPreis"));
-  const buchungsstatus = text(formData, "buchungsstatus");
-  const verbindlichkeitsgrund = text(formData, "verbindlichkeitsgrund");
-  const zahlungsfrist = text(formData, "zahlungsfrist");
 
   if (!Number.isInteger(eventId)) {
     return { fehler: "Kein gültiges Event." };
@@ -201,31 +326,64 @@ export async function buchungAnlegen(
   if (!Number.isInteger(gewerkId)) {
     return { fehler: "Bitte ein Gewerk wählen." };
   }
-  if (Number.isNaN(vereinbarterPreis)) {
-    return { fehler: "Bitte einen gültigen vereinbarten Preis in Euro angeben." };
-  }
-  if (!istBuchungsstatus(buchungsstatus)) {
-    return { fehler: "Bitte einen gültigen Buchungsstatus wählen." };
-  }
-  if (
-    verbindlichkeitsgrund !== "" &&
-    !istVerbindlichkeitsgrund(verbindlichkeitsgrund)
-  ) {
-    return { fehler: "Bitte einen gültigen Verbindlichkeitsgrund wählen." };
+  const eingabe = leseBuchungsangaben(formData);
+  if ("fehler" in eingabe) {
+    return eingabe;
   }
 
-  await prisma.buchung.create({
-    data: {
-      eventId,
-      dienstleisterId,
-      gewerkId,
-      vereinbarterPreis,
-      buchungsstatus,
-      verbindlichkeitsgrund: verbindlichkeitsgrund === "" ? null : verbindlichkeitsgrund,
-      zahlungsfrist: zahlungsfrist
-        ? new Date(`${zahlungsfrist}T00:00:00.000Z`)
-        : null,
-    },
+  return buchungSpeichern(
+    { art: "neu", eventId, dienstleisterId, gewerkId },
+    eingabe.angaben,
+    leseFreigegebeneSumme(formData),
+  );
+}
+
+export async function buchungAendern(
+  _state: BuchungFormState,
+  formData: FormData,
+): Promise<BuchungFormState> {
+  const buchungId = Number.parseInt(text(formData, "buchungId"), 10);
+  if (!Number.isInteger(buchungId)) {
+    return { fehler: "Keine gültige Buchung." };
+  }
+  const eingabe = leseBuchungsangaben(formData);
+  if ("fehler" in eingabe) {
+    return eingabe;
+  }
+
+  return buchungSpeichern(
+    { art: "aendern", buchungId },
+    eingabe.angaben,
+    leseFreigegebeneSumme(formData),
+  );
+}
+
+export async function gewerkbudgetSpeichern(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const eventId = Number.parseInt(text(formData, "eventId"), 10);
+  const gewerkId = Number.parseInt(text(formData, "gewerkId"), 10);
+  const planbetrag = euroZuCent(text(formData, "planbetrag"));
+
+  if (!Number.isInteger(eventId)) {
+    return { fehler: "Kein gültiges Event." };
+  }
+  if (!Number.isInteger(gewerkId)) {
+    return { fehler: "Bitte ein Gewerk wählen." };
+  }
+  if (Number.isNaN(planbetrag)) {
+    return { fehler: "Bitte einen gültigen Planbetrag in Euro angeben." };
+  }
+
+  const daten = {
+    planbetrag,
+    planungsnotiz: optional(formData, "planungsnotiz"),
+  };
+  await prisma.gewerkbudget.upsert({
+    where: { eventId_gewerkId: { eventId, gewerkId } },
+    create: { eventId, gewerkId, ...daten },
+    update: daten,
   });
 
   revalidatePath(`/events/${eventId}`);

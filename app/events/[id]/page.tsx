@@ -13,6 +13,10 @@ import { Badge, Card, FormCard, Page, PageHeader } from "@/components/ui";
 import { ReservierungForm } from "@/components/reservierung-form";
 import { BuchungForm } from "@/components/buchung-form";
 import { BuchungList } from "@/components/buchung-list";
+import { BudgetUebersicht } from "@/components/budget-uebersicht";
+import { GewerkbudgetForm } from "@/components/gewerkbudget-form";
+import { ermittleVerbindlichkeit } from "@/lib/buchung";
+import { berechneBudget } from "@/lib/budget";
 import {
   centZuEuroEingabe,
   datumZuEingabe,
@@ -41,6 +45,7 @@ export default async function EventDetailPage({
       include: {
         kunde: true,
         reservierungsnachweis: true,
+        gewerkbudgets: { include: { gewerk: true } },
         buchungen: {
           orderBy: { id: "asc" },
           include: { dienstleister: true, gewerk: true },
@@ -62,6 +67,21 @@ export default async function EventDetailPage({
     eingegangeneAnzahlung: nachweis?.eingegangeneAnzahlung ?? 0,
   });
   const restzahlung = ermittleRestzahlungsfaelligkeit(event.eventdatum);
+
+  const budget = berechneBudget({
+    gesamtplanbudget: event.gesamtplanbudget,
+    buchungen: event.buchungen.map((buchung) => ({
+      vereinbarterPreis: buchung.vereinbarterPreis,
+      abgesagt: buchung.buchungsstatus === "abgesagt",
+      verbindlich: ermittleVerbindlichkeit({
+        buchungsstatus: buchung.buchungsstatus,
+        erfahrungsstatus: buchung.dienstleister.erfahrungsstatus,
+        verbindlichkeitsgrund: buchung.verbindlichkeitsgrund,
+      }).verbindlich,
+      gewerk: buchung.gewerk,
+    })),
+    planansaetze: event.gewerkbudgets,
+  });
 
   return (
     <Page>
@@ -156,6 +176,22 @@ export default async function EventDetailPage({
                 nachweis?.eingegangeneAnzahlung ?? 0,
               ),
             }}
+          />
+        </FormCard>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+        <BudgetUebersicht budget={budget} />
+
+        <FormCard title="Planbetrag je Gewerk">
+          <GewerkbudgetForm
+            eventId={event.id}
+            gewerke={gewerke.map((g) => ({ id: g.id, name: g.bezeichnung }))}
+            planansaetze={event.gewerkbudgets.map((plan) => ({
+              gewerkId: plan.gewerkId,
+              planbetrag: centZuEuroEingabe(plan.planbetrag),
+              planungsnotiz: plan.planungsnotiz ?? "",
+            }))}
           />
         </FormCard>
       </div>

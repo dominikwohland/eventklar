@@ -25,6 +25,7 @@ model Event {
   kundeId            Int
   reservierungsnachweis Reservierungsnachweis?
   buchungen          Buchung[]
+  gewerkbudgets      Gewerkbudget[]
 
   @@index([kundeId])
 }
@@ -52,6 +53,7 @@ model Gewerk {
   bezeichnung   String
   beschreibung  String?
   buchungen     Buchung[]
+  gewerkbudgets Gewerkbudget[]
 }
 
 model Buchung {
@@ -69,5 +71,18 @@ model Buchung {
 
   @@index([eventId])
   @@index([dienstleisterId])
+  @@index([gewerkId])
+}
+
+model Gewerkbudget {
+  id             Int     @id @default(autoincrement())
+  planbetrag     Int
+  planungsnotiz  String?
+  event          Event   @relation(fields: [eventId], references: [id])
+  eventId        Int
+  gewerk         Gewerk  @relation(fields: [gewerkId], references: [id])
+  gewerkId       Int
+
+  @@unique([eventId, gewerkId])
   @@index([gewerkId])
 }

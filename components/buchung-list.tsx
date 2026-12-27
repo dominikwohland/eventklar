@@ -3,7 +3,13 @@ import {
   ermittleBestaetigungsstatus,
   ermittleVerbindlichkeit,
 } from "@/lib/buchung";
-import { formatiereDatum, formatiereEuro } from "@/lib/reservation";
+import {
+  centZuEuroEingabe,
+  datumZuEingabe,
+  formatiereDatum,
+  formatiereEuro,
+} from "@/lib/reservation";
+import { BuchungBearbeiten } from "./buchung-bearbeiten";
 import { Badge, Card, EmptyState } from "./ui";
 
 export type BuchungAnzeige = {
@@ -80,6 +86,17 @@ export function BuchungList({
                   Zahlungsfrist {formatiereDatum(buchung.zahlungsfrist)}
                 </p>
               ) : null}
+              <BuchungBearbeiten
+                buchung={{
+                  id: buchung.id,
+                  vereinbarterPreis: centZuEuroEingabe(
+                    buchung.vereinbarterPreis,
+                  ),
+                  zahlungsfrist: datumZuEingabe(buchung.zahlungsfrist),
+                  buchungsstatus: buchung.buchungsstatus,
+                  verbindlichkeitsgrund: buchung.verbindlichkeitsgrund ?? "",
+                }}
+              />
             </Card>
           </li>
         );
