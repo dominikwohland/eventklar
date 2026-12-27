@@ -11,6 +11,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { Badge, Card, FormCard, Page, PageHeader } from "@/components/ui";
 import { ReservierungForm } from "@/components/reservierung-form";
+import { AngebotForm } from "@/components/angebot-form";
+import { AngebotList } from "@/components/angebot-list";
 import { AufgabeForm } from "@/components/aufgabe-form";
 import { AufgabeList } from "@/components/aufgabe-list";
 import { BuchungForm } from "@/components/buchung-form";
@@ -49,6 +51,7 @@ export default async function EventDetailPage({
         kunde: true,
         reservierungsnachweis: true,
         aufgaben: { orderBy: { id: "asc" } },
+        angebotsversionen: { orderBy: { versionsnummer: "desc" } },
         gewerkbudgets: { include: { gewerk: true } },
         buchungen: {
           orderBy: { id: "asc" },
@@ -183,6 +186,25 @@ export default async function EventDetailPage({
               ),
             }}
           />
+        </FormCard>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl font-semibold">
+              Kundenangebot
+            </h2>
+            <span className="text-sm text-muted tabular-nums">
+              {event.angebotsversionen.length}{" "}
+              {event.angebotsversionen.length === 1 ? "Version" : "Versionen"}
+            </span>
+          </div>
+          <AngebotList versionen={event.angebotsversionen} />
+        </div>
+
+        <FormCard title="Neue Angebotsversion">
+          <AngebotForm eventId={event.id} />
         </FormCard>
       </div>
 

@@ -27,6 +27,7 @@ model Event {
   buchungen          Buchung[]
   gewerkbudgets      Gewerkbudget[]
   aufgaben           Aufgabe[]
+  angebotsversionen  Angebotsversion[]
 
   @@index([kundeId])
 }
@@ -98,4 +99,16 @@ model Aufgabe {
   eventId            Int
 
   @@index([eventId])
+}
+
+model Angebotsversion {
+  id              Int       @id @default(autoincrement())
+  versionsnummer  Int
+  leistungsumfang String
+  angebotspreis   Int
+  bestaetigtAm    DateTime?
+  event           Event     @relation(fields: [eventId], references: [id])
+  eventId         Int
+
+  @@unique([eventId, versionsnummer])
 }

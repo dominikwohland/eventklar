@@ -134,24 +134,3 @@ export function ermittleVerbindlichkeit({
     begruendung: "Ohne Nachweis ist die Buchung nicht verbindlich.",
   };
 }
-
-export type Angebotsversion = {
-  id: number;
-  bestaetigt: boolean;
-  erstelltAm: Date;
-};
-
-/**
- * BR5 – Angebotsversion: Verbindlich ist die letzte bestätigte Fassung. Ein
- * neuerer unbestätigter Entwurf ersetzt sie nicht. (Vollständige
- * Angebotsversionen folgen in F-006.)
- */
-export function ermittleVerbindlicheVersion(
-  versionen: Angebotsversion[],
-): Angebotsversion | null {
-  const bestaetigt = versionen.filter((version) => version.bestaetigt);
-  if (bestaetigt.length === 0) {
-    return null;
-  }
-  return bestaetigt.reduce((a, b) => (b.erstelltAm > a.erstelltAm ? b : a));
-}

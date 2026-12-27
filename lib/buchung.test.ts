@@ -3,7 +3,6 @@ import {
   BESTAETIGUNGSFRIST_TAGE_VOR_EVENT,
   ermittleBestaetigungsfrist,
   ermittleBestaetigungsstatus,
-  ermittleVerbindlicheVersion,
   ermittleVerbindlichkeit,
   istBuchungsstatus,
   istVerbindlichkeitsgrund,
@@ -99,34 +98,6 @@ describe("BR3 – Bestätigungsfrist", () => {
     expect(
       ermittleBestaetigungsstatus(EVENT, false, new Date("2026-06-15")),
     ).toBe("ueberschritten");
-  });
-});
-
-describe("BR5 – Angebotsversion", () => {
-  it("wählt die letzte bestätigte Fassung", () => {
-    const verbindlich = ermittleVerbindlicheVersion([
-      { id: 1, bestaetigt: true, erstelltAm: new Date("2026-01-01") },
-      { id: 2, bestaetigt: true, erstelltAm: new Date("2026-02-01") },
-    ]);
-
-    expect(verbindlich?.id).toBe(2);
-  });
-
-  it("ersetzt die bestätigte Fassung nicht durch einen neueren Entwurf", () => {
-    const verbindlich = ermittleVerbindlicheVersion([
-      { id: 1, bestaetigt: true, erstelltAm: new Date("2026-01-01") },
-      { id: 2, bestaetigt: false, erstelltAm: new Date("2026-03-01") },
-    ]);
-
-    expect(verbindlich?.id).toBe(1);
-  });
-
-  it("gibt ohne bestätigte Fassung null zurück", () => {
-    const verbindlich = ermittleVerbindlicheVersion([
-      { id: 1, bestaetigt: false, erstelltAm: new Date("2026-01-01") },
-    ]);
-
-    expect(verbindlich).toBeNull();
   });
 });
 

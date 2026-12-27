@@ -9,6 +9,11 @@ import {
   istBuchungsstatus,
   istVerbindlichkeitsgrund,
 } from "./buchung";
+import {
+  ermittleVerbindlicheVersion,
+  pruefeAngebotsfreigabe,
+  pruefeAngebotsversion,
+} from "./angebot";
 import { pruefeAufgabe } from "./aufgabe";
 import { pruefeFreigabe, summeVerbindlich } from "./budget";
 import { euroZuCent } from "./reservation";
@@ -449,4 +454,139 @@ export async function aufgabeAendern(
   revalidatePath(`/events/${aufgabe.eventId}`);
   revalidatePath("/events");
   return { gespeichert: true };
+}
+
+export type AngebotFormState = FormState & {
+  feld?: "leistungsumfang" | "angebotspreis";
+  freigabe?: Freigabe;
+  gespeichert?: boolean;
+};
+
+function leseAngebotsversion(formData: FormData) {
+  return pruefeAngebotsversion({
+    leistungsumfang: text(formData, "leistungsumfang"),
+    angebotspreis: text(formData, "angebotspreis"),
+  });
+}
+
+/** Neue Versionen sind immer Entwürfe; verbindlich werden sie erst durch Bestätigen. */
+export async function angebotsversionAnlegen(
+  _state: AngebotFormState,
+  formData: FormData,
+): Promise<AngebotFormState> {
+  const eventId = Number.parseInt(text(formData, "eventId"), 10);
+  if (
+    !Number.isInteger(eventId) ||
+    !(await prisma.event.findUnique({ where: { id: eventId } }))
+  ) {
+    return { fehler: "Kein gültiges Event." };
+  }
+  const eingabe = leseAngebotsversion(formData);
+  if ("fehler" in eingabe) {
+    return eingabe;
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const letzte = await tx.angebotsversion.aggregate({
+      where: { eventId },
+      _max: { versionsnummer: true },
+    });
+    await tx.angebotsversion.create({
+      data: {
+        eventId,
+        versionsnummer: (letzte._max.versionsnummer ?? 0) + 1,
+        ...eingabe.angaben,
+      },
+    });
+  });
+
+  revalidatePath(`/events/${eventId}`);
+  return { gespeichert: true };
+}
+
+/** Nur Entwürfe sind änderbar; bestätigte Versionen bleiben, wie sie bestätigt wurden. */
+export async function angebotsversionAendern(
+  _state: AngebotFormState,
+  formData: FormData,
+): Promise<AngebotFormState> {
+  const id = Number.parseInt(text(formData, "angebotsversionId"), 10);
+  const version = Number.isInteger(id)
+    ? await prisma.angebotsversion.findUnique({ where: { id } })
+    : null;
+  if (!version) {
+    return { fehler: "Diese Angebotsversion gibt es nicht mehr." };
+  }
+  const eingabe = leseAngebotsversion(formData);
+  if ("fehler" in eingabe) {
+    return eingabe;
+  }
+
+  const { count } = await prisma.angebotsversion.updateMany({
+    where: { id, bestaetigtAm: null },
+    data: eingabe.angaben,
+  });
+  if (count === 0) {
+    return {
+      fehler:
+        "Diese Version ist schon bestätigt. Lege für Änderungen eine neue Version an.",
+    };
+  }
+
+  revalidatePath(`/events/${version.eventId}`);
+  return { gespeichert: true };
+}
+
+/**
+ * BR5 – Macht einen Entwurf zur verbindlichen Version. BR4 – Ist er teurer als
+ * die bisher verbindliche Version, wird ohne passende Freigabe nichts gespeichert.
+ */
+export async function angebotsversionBestaetigen(
+  _state: AngebotFormState,
+  formData: FormData,
+): Promise<AngebotFormState> {
+  const id = Number.parseInt(text(formData, "angebotsversionId"), 10);
+  if (!Number.isInteger(id)) {
+    return { fehler: "Keine gültige Angebotsversion." };
+  }
+
+  const ergebnis = await prisma.$transaction(async (tx) => {
+    const version = await tx.angebotsversion.findUnique({ where: { id } });
+    if (!version) {
+      return { fehler: "Diese Angebotsversion gibt es nicht mehr." };
+    }
+    if (version.bestaetigtAm !== null) {
+      return { fehler: "Diese Version ist schon bestätigt." };
+    }
+
+    const verbindlich = ermittleVerbindlicheVersion(
+      await tx.angebotsversion.findMany({
+        where: { eventId: version.eventId },
+      }),
+    );
+    const { erlaubt } = pruefeAngebotsfreigabe({
+      bisher: verbindlich?.angebotspreis ?? null,
+      neu: version.angebotspreis,
+      freigegebenerPreis: leseFreigegebeneSumme(formData),
+    });
+    if (verbindlich && !erlaubt) {
+      return {
+        freigabe: {
+          bisher: verbindlich.angebotspreis,
+          neu: version.angebotspreis,
+        },
+      };
+    }
+
+    await tx.angebotsversion.update({
+      where: { id },
+      data: { bestaetigtAm: new Date() },
+    });
+    return { eventId: version.eventId };
+  });
+
+  if ("eventId" in ergebnis) {
+    revalidatePath(`/events/${ergebnis.eventId}`);
+    return { gespeichert: true };
+  }
+  return ergebnis;
 }

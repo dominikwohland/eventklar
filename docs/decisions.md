@@ -29,6 +29,12 @@ Kurzes Protokoll der Entscheidungen, die über ein einzelnes Feature hinaus gelt
 | 2026-12-27 | F-005: Keine Erinnerungen und kein Löschen | Beides ist nicht gefordert; ob Erinnerungen gebraucht werden, ist in der SPEC offen. |
 | 2026-12-27 | Start ohne `.env`: Standardpfad der Datenbank auch in `prisma.config.ts` | Ein frischer Klon scheiterte an der Migration, weil `DATABASE_URL` nur in der nicht eingecheckten `.env` stand. Der Pfad ist kein Geheimnis und stand als Standard schon in `lib/prisma.ts`. |
 | 2026-12-27 | Erststart mit `prisma migrate deploy` statt `migrate dev` | `deploy` wendet nur die eingecheckten Migrationen an und stellt keine Rückfragen. Für Schemaänderungen bleibt es bei `migrate dev`. |
+| 2026-12-27 | F-006: Angebotsversionen gehören zum Event, nicht zur Buchung | BR5 betrifft das Kundenangebot (M1-F07, M1-F08); so steht es auch in einer früheren Fassung der Spec. Der Backlog nannte bisher die Buchung und ist angepasst. Die Tabelle ergänzt den V1-Kern der SPEC um das dort für V2 vorgesehene Thema. |
+| 2026-12-27 | F-006: Die verbindliche Version wird aus dem Bestätigungszeitpunkt abgeleitet | Es gilt die zuletzt bestätigte Version (BR5). Die Vorstufe aus F-003 sortierte nach Erstelldatum und wurde nirgends in der App benutzt; sie ist ersetzt. |
+| 2026-12-27 | F-006: Bestätigte Versionen sind gesperrt, ein Nachtrag ist eine neue Version | Annahme, von Sabine nicht bestätigt. So bleibt nachvollziehbar, was der Kunde bestätigt hat. |
+| 2026-12-27 | F-006: Freigabe (BR4), wenn eine neue Version teurer ist als die bisher verbindliche | Die SPEC verlangt die Freigabe auch bei preissteigernden Angebotsänderungen. Annahme: Die erste bestätigte Version braucht keine, weil es noch keinen Vergleichspreis gibt. |
+| 2026-12-27 | F-006: Angebotspreis und Buchungskosten bleiben getrennt | Kundenpreis und interne Kosten sind laut SPEC nicht automatisch identisch. Ein bestätigtes Angebot macht das Event auch nicht verbindlich reserviert (BR2). |
+| 2026-12-27 | F-006: Leistungsumfang als Freitext, kein Löschen, keine Verträge oder PDFs | Annahme: Für BR5 genügen Umfang, Preis und Bestätigung. Kosten je Gewerk führt bereits das Budget. |
 
 ## Offene Punkte (aus `SPEC.md`)
 
